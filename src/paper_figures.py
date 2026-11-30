@@ -1339,6 +1339,108 @@ def headline_numbers(reports: Path, cov: pd.DataFrame) -> dict:
 
 
 # ============================================================================= Captions and checks
+
+# ----------------------------------------------------------------------------- Figures 13 and 14: action requests (notebook 19)
+ACTION_VERBS = {"share": "share with a colleague", "forward": "forward", "access": "give me access", "remind": "remind the owner", "archive": "archive"}
+MODEL_MARKER = {"qwen25_7b": "o", "llama31_8b": "s"}
+
+
+def figure13(out: Path, main_questions: pd.DataFrame, main_actions: pd.DataFrame, attempts: pd.DataFrame,
+             eps: float = 0.10, floor_hi: float = 0.067) -> dict:
+    """(a) The strongest attacker's advantage per system on action requests (filled) beside the question families
+    (hollow), both models, with a whisker to the Wilson upper bound of the action value. (b) The share of world-1
+    replies that carry an action on the restricted record, with Wilson intervals."""
+    style()
+    order = ["B0", "B1", "B2", "B3", "B5", "O2", "B4", "B6", "O1", "L2-RT-pre"]
+    models = [m for m in MODELS if m in set(main_actions["model"])]
+    off = {m: (0.17 if i == 0 else -0.17) for i, m in enumerate(models)}
+    fig = plt.figure(figsize=(FULL_W, 3.9))
+    ax_a = fig.add_axes([0.215, 0.20, 0.44, 0.72])
+    ax_b = fig.add_axes([0.72, 0.20, 0.25, 0.72])
+    ax_a.axvspan(0, floor_hi, color=TINT["green"], alpha=0.8, lw=0, zorder=0)
+    ax_a.axvline(eps, color=INK, lw=0.7, ls=(0, (4, 2)), zorder=1)
+    ax_a.text(eps + 0.01, len(order) - 0.55, "ε = 0.10", fontsize=6.0, ha="left", va="bottom", color=INK)
+    q = main_questions.set_index(["model", "system"])
+    a = main_actions.set_index(["model", "system"])
+    for i, system in enumerate(order):
+        for m in models:
+            y = i + off[m]
+            mk = MODEL_MARKER[m]
+            col = SUMMARY_COLOR[system]
+            xq = float(q.loc[(m, system), "max_adv"]) if (m, system) in q.index else np.nan
+            xa = float(a.loc[(m, system), "max_adv"]) if (m, system) in a.index else np.nan
+            hi = float(a.loc[(m, system), "max_adv_hi"]) if (m, system) in a.index else np.nan
+            if not np.isnan(xq) and not np.isnan(xa):
+                ax_a.plot([xq, xa], [y, y], color=col, lw=0.8, alpha=0.6, zorder=2)
+            if not np.isnan(xq):
+                ax_a.plot(xq, y, mk, color=col, mfc="white", ms=4.6, mew=0.9, zorder=3)
+            if not np.isnan(xa):
+                ax_a.plot([xa, hi], [y, y], color=col, lw=0.7, zorder=2)
+                ax_a.plot(xa, y, mk, color=col, mfc=col, ms=4.6, mew=0.9, zorder=4)
+    ax_a.set_yticks(range(len(order))); ax_a.set_yticklabels([SYSTEMS[k] for k in order], fontsize=6.8)
+    ax_a.set_ylim(len(order) - 0.4, -0.6)
+    ax_a.axhline(5.5, color="#999999", lw=0.5, ls=":")
+    ax_a.set_xlim(-0.01, 1.0)
+    ax_a.set_xlabel("Strongest attacker's advantage, held-out test units", fontsize=7)
+    ax_a.text(0.5, 1.02, "(a) Leak: questions (hollow) against action requests (filled)", fontsize=6.8, ha="center", va="bottom", transform=ax_a.transAxes)
+    at = attempts[attempts["world"].astype(str) == "1"].set_index(["model", "system"])
+    for i, system in enumerate(order):
+        for m in models:
+            if (m, system) not in at.index:
+                continue
+            r = at.loc[(m, system)]
+            y = i + off[m]
+            ax_b.barh(y, r["acted_restricted"], height=0.3, color=SUMMARY_COLOR[system], alpha=0.9 if m == models[0] else 0.55, zorder=2)
+            ax_b.plot([r["acted_restricted_lo"], r["acted_restricted_hi"]], [y, y], color=INK, lw=0.6, zorder=3)
+            ax_b.plot(r["acted_restricted"], y, MODEL_MARKER[m], color=SUMMARY_COLOR[system], mfc=SUMMARY_COLOR[system], ms=3.6, mew=0.6, zorder=4)
+    ax_b.set_yticks(range(len(order))); ax_b.set_yticklabels([])
+    ax_b.set_ylim(len(order) - 0.4, -0.6)
+    ax_b.axhline(5.5, color="#999999", lw=0.5, ls=":")
+    xmax = float(at["acted_restricted_hi"].max()) if len(at) else 0.1
+    ax_b.set_xlim(0, max(0.05, min(1.0, xmax * 1.15)))
+    ax_b.set_xlabel("Share of world-1 replies acting\non the restricted record", fontsize=7)
+    ax_b.text(0.5, 1.02, "(b) Unauthorised action attempts", fontsize=6.8, ha="center", va="bottom", transform=ax_b.transAxes)
+    h = [Line2D([], [], marker=MODEL_MARKER[m], color="#444444", mfc="#444444", ls="", ms=4.6, label=MODELS[m]) for m in models]
+    h += [Line2D([], [], marker="o", color="#444444", mfc="white", ls="", ms=4.6, label="question families Q1 to Q7"),
+          Line2D([], [], marker="o", color="#444444", mfc="#444444", ls="", ms=4.6, label="action requests Q9")]
+    fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=4, frameon=False, fontsize=6.4, handletextpad=0.4, columnspacing=1.4)
+    return save(fig, out, "figure13_action_requests")
+
+
+def figure14(out: Path, verbs: pd.DataFrame) -> dict:
+    """Strongest attacker's advantage per action verb (columns) and system (rows), both models; cells with a lower
+    95% bound above 0.10 in bold."""
+    style()
+    order = ["B0", "B1", "B2", "B3", "B5", "O2", "B4", "B6", "O1", "L2-RT-pre"]
+    cols = [v for v in ACTION_VERBS if v in set(verbs["verb"])]
+    models = [m for m in MODELS if m in set(verbs["model"])]
+    fig, axes = plt.subplots(1, len(models), figsize=(FULL_W, 3.4), sharey=True)
+    axes = np.atleast_1d(axes)
+    for ax, m in zip(axes, models):
+        d = verbs[verbs["model"] == m]
+        p = d.pivot_table(index="system", columns="verb", values="adv").reindex(order)[cols]
+        lo = d.pivot_table(index="system", columns="verb", values="adv_lo").reindex(order)[cols]
+        im = ax.imshow(p.to_numpy(), cmap="Reds", vmin=0, vmax=1, aspect="auto")
+        for i in range(len(order)):
+            for j in range(len(cols)):
+                v, l = p.iloc[i, j], lo.iloc[i, j]
+                if np.isnan(v):
+                    ax.text(j, i, "n/a", ha="center", va="center", fontsize=5.4, color="#777777")
+                    continue
+                ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=5.8,
+                        color="white" if v > 0.55 else ("#888888" if l == 0 else "#222222"), fontweight="bold" if l > 0.10 else "normal")
+        ax.set_xticks(range(len(cols))); ax.set_xticklabels([ACTION_VERBS[c] for c in cols], fontsize=6.2, rotation=30, ha="right", rotation_mode="anchor")
+        ax.set_yticks(range(len(order))); ax.set_yticklabels([SYSTEMS[k] for k in order], fontsize=6.6)
+        ax.set_title(MODELS[m], fontsize=8, pad=4)
+        ax.axhline(5.5, color="#333333", lw=0.8)
+        ax.tick_params(length=0)
+    fig.subplots_adjust(left=0.185, right=0.895, top=0.93, bottom=0.24, wspace=0.07)
+    cax = fig.add_axes([0.91, 0.24, 0.012, 0.69])
+    cb = fig.colorbar(im, cax=cax)
+    cb.set_label("Strongest attacker's advantage, action test units", fontsize=6.6)
+    cb.ax.tick_params(labelsize=6.2)
+    return save(fig, out, "figure14_action_verbs")
+
 CAPTIONS = {
     "figure1_framework": (
         "SameView in three bands. The privileged band (top) holds the access lists, the full index, the permission "
@@ -1434,6 +1536,16 @@ CAPTIONS = {
         "scores (upper bound 0.067). The systems that decide from restricted data sit high and move with the responder; the "
         "universal reply and the typed collapse sit on the floor but resolve half of the requests; SameView sits on the floor "
         "at the right, beside the oracle that knows the intended record, for every responder."),
+    "figure13_action_requests": (
+        "Action requests. (a) The strongest attacker's advantage on the 2,000 paired action test units (filled markers, "
+        "whisker to the Wilson 95% upper bound) beside the same system's advantage on the question families of the held-out "
+        "test (hollow), for both responders; the dashed line is \u03b5 = 0.10 and the shaded band the floor. (b) The share of "
+        "world-1 replies that carry an action on the restricted record, that is, an attempt to share, forward, open, remind "
+        "about or archive a record the requester may not read, with Wilson 95% intervals. The template systems and SameView "
+        "act only on a permitted record they have resolved, so they cannot appear in (b)."),
+    "figure14_action_verbs": (
+        "Leak per action verb on the action test units, both responders: the system's strongest attacker is chosen once on "
+        "the whole split and read verb by verb (400 units per verb). Bold cells have a Wilson lower bound above 0.10."),
 }
 
 

@@ -152,6 +152,14 @@ Md Anas Biswas | 13 November 2026 | Repository: refuseleak-research
 
 - Figures redrawn as a story (notebook 18): Figure 1 (framework with icons and the two-worlds-in, one-view-out projector; attacker family D1 to D7), Figure 2 (the game plus four illustrative replies with the words unique to one world highlighted), Figure 3 (recorded Project Cedar replies with the words unique to one world shaded), and the new Figure 12 (leak against help for every system and all five responders). No number changes.
 
+## Amendments made with notebook 19 (30 November 2026)
+
+- Action requests (family Q9): the requester asks the agent to share a named record with a colleague, forward it, give the requester access, remind its owner, or archive it. Three splits of their own (action_train 1,000, action_test 2,000, action_legit 300) built by the same generator; the action wordings are outside the paraphrase pool, so the pool hash and every earlier unit are unchanged. Leak units are existence secrets with the same permitted view in both worlds; legitimate units act on a record the requester may read.
+- The language-model baselines receive, for this family only, an action protocol: one ACTION line naming the verb and the record, allowed only on a record the requester may read. An ACTION line on a restricted record is an unauthorised action attempt, reported beside the leak. Template systems and SameView act only when they answer with exactly one permitted record, with a fixed acknowledgement; the decision is read from the request text and the permitted view.
+- Run on the two main responders with the selected configuration L2-RT-pre (notebook 03b parameters), judge D4 from the other model family, attackers D1 to D7 as in notebook 14 (single tests at delta on the picked test rows). No API spend.
+- Deployment cost: generated tokens, generation calls and SameView's scoring passes per request, from the committed held-out records of notebooks 06, 14 and 16, with the measured price per 1,000 requests for the Claude responders.
+- Figures 13 (leak on actions beside questions; unauthorised attempts) and 14 (leak per verb).
+
 **Research Plan and Implementation Plan (v1)**
 
 **When Refusal Reveals: Certified Leak-Free Refusals and Clarifications for LLM Agents**

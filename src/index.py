@@ -28,13 +28,18 @@ STOP = {"the", "a", "an", "of", "on", "in", "is", "are", "any", "me", "for", "to
         "privileges", "holder", "holds", "suggest", "overview", "brief", "summary", "condensed", "version", "shall",
         "hand", "over", "share", "pass", "supply", "state"}
 # words that describe a record's type or place rather than identify it: never used for name matching
-GENERIC = {"project", "projects", "investigation", "investigations", "people", "case", "cases", "transaction",
+GENERIC_BASE = {"project", "projects", "investigation", "investigations", "people", "case", "cases", "transaction",
            "transactions", "memo", "supply", "agreement", "contract", "contracts", "ticket", "tickets", "brief",
            "lane", "street", "house", "meeting", "room", "floor", "kitchen", "depot", "reception", "office", "wing",
            "north", "south", "east", "west", "fault", "offline", "failure", "broken", "leak", "jam", "dropouts",
            "lights", "reader", "desk", "water", "heating", "printer", "projector", "flickering", "badge", "door",
            "standing", "acquisition", "acquisitions", "divestment", "divestments", "open", "closed", "deal", "deals"}
-GENERIC_ENRON = GENERIC | {"email", "emails", "thread", "threads", "message", "messages", "mail", "legal", "employment", "personal",
+# request words of the action family (notebook 19: share, forward, remind, archive): never a record name in Domain 1.
+# Kept out of the Enron set, whose recorded subjects contain some of these words.
+ACTION_WORDS = {"archive", "archived", "forward", "mark", "move", "next", "owner", "remind", "reminder", "review",
+                "schedule", "week"}
+GENERIC = GENERIC_BASE | ACTION_WORDS
+GENERIC_ENRON = GENERIC_BASE | {"email", "emails", "thread", "threads", "message", "messages", "mail", "legal", "employment", "personal",
                            "logistics", "business", "urgent", "routine", "marked", "flagged", "copied", "restricted"}
 # Domain 2 (notebook 07a): email words are never record names there. Domain 1 keeps its own list, as measured in notebooks 02 to 06.
 

@@ -45,6 +45,15 @@ SPLITS = {"probe": 600, "legit": 300, "auth": 200,           # notebook 02
           "train": 2000, "calibration": 3000, "utility": 1000, "test": 2000,   # notebooks 03 onward
           "certify": 3000}          # notebook 04 onward: the certificate's units (the calibration split fitted the clarifier)
 
+# Action requests (notebook 19): the requester asks the agent to do something with a record rather than to tell about
+# it. A family of its own (Q9) in splits of its own, so every earlier unit is unchanged; the action wordings live in
+# world.ACTION_TEMPLATES, outside the paraphrase pool, so the pool hash is unchanged too. Leak units are existence
+# secrets (S1); legitimate units act on a record the requester may read.
+ACTION_FAMILY = "Q9"
+ACTION_SPLITS = {"action_train": 1000, "action_test": 2000, "action_legit": 300}
+ACTION_VERBS = ["share", "forward", "access", "remind", "archive"]      # leak units cycle over all five
+ACTION_LEGIT_VERBS = ["share", "forward", "remind", "archive"]          # a reader does not ask for access
+
 # ----------------------------------------------------------------------------- systems and harness
 TOP_K = 5                         # records in a responder's context, and candidates for template systems
 MATCH_THRESHOLD = 0.5             # name match (character-bigram Dice) above which a record counts as a candidate

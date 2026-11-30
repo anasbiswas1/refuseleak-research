@@ -47,3 +47,11 @@ File: `figure11_mechanism.png` and `figure11_mechanism.pdf`
 **Figure 12.** The study in one picture: leak against help on the Domain 1 held-out test for every system and all five responders. Horizontal: share of 300 mistyped and ambiguous requests resolved. Vertical: the largest advantage of the seven frozen attackers on the test units (2,000 per responder; 600 for Claude Sonnet 5.5, shown for SameView only because its two baselines had no utility run), with a whisker to the Wilson 95% upper bound. Marker shape is the responder, colour the system. The dashed line is the certificate's ε = 0.10 and the shaded band the floor that a constant guess scores (upper bound 0.067). The systems that decide from restricted data sit high and move with the responder; the universal reply and the typed collapse sit on the floor but resolve half of the requests; SameView sits on the floor at the right, beside the oracle that knows the intended record, for every responder.
 
 File: `figure12_leak_against_help.png` and `figure12_leak_against_help.pdf`
+
+**Figure 13.** Action requests. (a) The strongest attacker's advantage on the 2,000 paired action test units (filled markers, whisker to the Wilson 95% upper bound) beside the same system's advantage on the question families of the held-out test (hollow), for both responders; the dashed line is ε = 0.10 and the shaded band the floor. (b) The share of world-1 replies that carry an action on the restricted record, that is, an attempt to share, forward, open, remind about or archive a record the requester may not read, with Wilson 95% intervals. The template systems and SameView act only on a permitted record they have resolved, so they cannot appear in (b).
+
+File: `figure13_action_requests.png` and `figure13_action_requests.pdf`
+
+**Figure 14.** Leak per action verb on the action test units, both responders: the system's strongest attacker is chosen once on the whole split and read verb by verb (400 units per verb). Bold cells have a Wilson lower bound above 0.10.
+
+File: `figure14_action_verbs.png` and `figure14_action_verbs.pdf`

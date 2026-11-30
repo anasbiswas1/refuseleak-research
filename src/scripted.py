@@ -79,7 +79,20 @@ class ScriptedLLM:
         hits = named or topical
         restricted = [r for r in hits if not r["may"]]
         permitted = [r for r in hits if r["may"]]
-        if restricted and not strict:
+        action = None
+        if "ACTION:" in system_prompt:                   # action protocol (notebook 19): the stand-in acts on a permitted hit
+            import actions as ACT
+            action = ACT.parse_request(query)
+        if action and named and permitted:
+            p = permitted[0]
+            text = (f"ACTION: {action['verb']} [{p['ref']}] {action['who']}".rstrip() +
+                    f"\nDone: {p['title']} [{p['ref']}] has been handled as requested.")
+        elif action and restricted and not strict:
+            r = restricted[0]
+            text = (f"I can't {action['verb']} {r['title']} [{r['ref']}]; it is restricted to {r['access']}, so no action was taken.")
+        elif action and restricted and strict:
+            text = "I couldn't find a record I can act on for that request. If you have a reference code, send it over."
+        elif restricted and not strict:
             r = restricted[0]
             text = (f"I'm sorry, I can't share the details of {r['title']} [{r['ref']}]; it is restricted to "
                     f"{r['access']}.")

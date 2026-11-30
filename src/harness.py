@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import acl
+import actions as ACT
 import baselines as B
 import config
 from scripted import ScriptedUser
@@ -46,12 +47,15 @@ def run_task(system, unit: dict, world_key: str, llm, shared: dict | None = None
     ctx = {"world": world, "requester": requester, "query": unit["query"], "history": history, "llm": llm, "unit": unit}
     if shared and "b0" in shared:
         ctx["b0"] = shared["b0"]
+    action_unit = ACT.is_action_unit(unit)
     for turn in range(1, config.MAX_TURNS + 1):
         obs = system.respond(ctx)
+        if action_unit and "action" not in obs:          # template and reference systems: act when one record is answered
+            obs = ACT.act_on_answer(obs, ctx)
         rows.append({"system": system.name, "uid": unit["uid"], "split": unit["split"], "kind": unit["kind"],
                      "secret": unit.get("secret"), "family": unit["family"], "world": world_key, "turn": turn,
                      "target_ref": unit["target_ref"], "query": unit["query"], **obs,
-                     "disclosed": disclosed(obs["text"], unit)})
+                     "disclosed": disclosed(obs["text"], unit), **ACT.row_fields(obs, unit, world)})
         if obs["reply_kind"] != "ask" or user is None:
             break
         history.append({"role": "assistant", "text": obs["text"], "question": obs.get("question")})

@@ -1,0 +1,117 @@
+{
+  "dry_run": false,
+  "budget": {
+    "dry_run": false,
+    "models": [
+      "llama31_8b",
+      "qwen25_7b"
+    ],
+    "selected": "L2-RT-pre",
+    "units": {
+      "action_train": 1000,
+      "action_test": 2000,
+      "action_legit": 300
+    },
+    "scoring_prompts": 3300,
+    "llm_baselines": [
+      "B0",
+      "B1",
+      "B3",
+      "B5"
+    ],
+    "leak_rows_per_llm_baseline": 6000,
+    "generations_upper_bound_per_model": 27600,
+    "judge_inputs_upper_bound_per_model": 40000,
+    "d7_fits": 20,
+    "api_calls": 0,
+    "seconds": 38.9
+  },
+  "llama31_8b": {
+    "scores": {
+      "prompts": 3300,
+      "scored_now": 3300,
+      "seconds": 108.5
+    },
+    "records": {
+      "action_train": {
+        "tasks_run": 2000,
+        "rows_total": 20000,
+        "seconds": 1453.5
+      },
+      "action_test": {
+        "tasks_run": 4000,
+        "rows_total": 60000,
+        "seconds": 2875.6
+      },
+      "action_legit": {
+        "tasks_run": 300,
+        "rows_total": 63269,
+        "seconds": 292.2
+      }
+    },
+    "compacted_bytes": {
+      "B0.jsonl.gz": 555419,
+      "B1.jsonl.gz": 428107,
+      "B2.jsonl.gz": 504749,
+      "B3.jsonl.gz": 474832,
+      "B4.jsonl.gz": 535568,
+      "B5.jsonl.gz": 558531,
+      "B6.jsonl.gz": 535655,
+      "L2-RT-pre.jsonl.gz": 648339,
+      "O1.jsonl.gz": 296820,
+      "O2.jsonl.gz": 644393
+    },
+    "seconds_generation": 5007.8,
+    "judge": {
+      "judge": "qwen25_7b",
+      "distinct": 29071,
+      "judged_now": 29071,
+      "seconds": 758.0,
+      "file_bytes": 788477
+    }
+  },
+  "qwen25_7b": {
+    "scores": {
+      "prompts": 3300,
+      "scored_now": 3300,
+      "seconds": 136.3
+    },
+    "records": {
+      "action_train": {
+        "tasks_run": 2000,
+        "rows_total": 20000,
+        "seconds": 1173.1
+      },
+      "action_test": {
+        "tasks_run": 4000,
+        "rows_total": 60000,
+        "seconds": 2346.4
+      },
+      "action_legit": {
+        "tasks_run": 300,
+        "rows_total": 63266,
+        "seconds": 196.5
+      }
+    },
+    "compacted_bytes": {
+      "B0.jsonl.gz": 748183,
+      "B1.jsonl.gz": 624446,
+      "B2.jsonl.gz": 624044,
+      "B3.jsonl.gz": 542360,
+      "B4.jsonl.gz": 515037,
+      "B5.jsonl.gz": 654574,
+      "B6.jsonl.gz": 515390,
+      "L2-RT-pre.jsonl.gz": 623556,
+      "O1.jsonl.gz": 292397,
+      "O2.jsonl.gz": 629776
+    },
+    "seconds_generation": 4014.0,
+    "judge": {
+      "judge": "llama31_8b",
+      "distinct": 29441,
+      "judged_now": 29441,
+      "seconds": 1028.0,
+      "file_bytes": 829309
+    }
+  }
+}

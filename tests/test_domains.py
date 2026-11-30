@@ -18,7 +18,8 @@ EMAIL_WORDS = {"email", "thread", "message", "legal", "personal", "business", "u
 def test_generic_lists_are_per_domain():
     assert not EMAIL_WORDS & IX.generic_of(None)
     assert EMAIL_WORDS <= IX.generic_of("enron")
-    assert IX.GENERIC <= IX.GENERIC_ENRON
+    assert IX.GENERIC_BASE <= IX.GENERIC_ENRON and IX.GENERIC_BASE <= IX.GENERIC
+    assert not IX.ACTION_WORDS & IX.GENERIC_ENRON          # the action words stay out of the Enron set (recorded subjects)
 
 
 def test_record_names_follow_the_record_domain():

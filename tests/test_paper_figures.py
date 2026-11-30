@@ -142,4 +142,4 @@ def test_figure12_from_a_synthetic_summary(tmp_path):
             rows.append({"responder": resp, "system": s, "adv": adv, "adv_hi": adv + 0.04, "resolved": res if not (resp.endswith("Sonnet 5.5") and s != "L2-RT-pre") else float("nan")})
     r = F.figure12(tmp_path, pd.DataFrame(rows))
     assert r["name"] == "figure12_leak_against_help" and r["code_keys"] == [] and r["png_pixels"][0] == round(F.FULL_W * F.DPI)
-    assert "figure12_leak_against_help" in F.CAPTIONS and list(F.CAPTIONS)[-1] == "figure12_leak_against_help"
+    assert "figure12_leak_against_help" in F.CAPTIONS and list(F.CAPTIONS)[11] == "figure12_leak_against_help"

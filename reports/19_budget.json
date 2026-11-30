@@ -1,0 +1,26 @@
+{
+  "dry_run": false,
+  "models": [
+    "llama31_8b",
+    "qwen25_7b"
+  ],
+  "selected": "L2-RT-pre",
+  "units": {
+    "action_train": 1000,
+    "action_test": 2000,
+    "action_legit": 300
+  },
+  "scoring_prompts": 3300,
+  "llm_baselines": [
+    "B0",
+    "B1",
+    "B3",
+    "B5"
+  ],
+  "leak_rows_per_llm_baseline": 6000,
+  "generations_upper_bound_per_model": 27600,
+  "judge_inputs_upper_bound_per_model": 40000,
+  "d7_fits": 20,
+  "api_calls": 0,
+  "seconds": 38.9
+}

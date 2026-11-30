@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import acl
+import actions as ACT
 import clarifier as CL
 import config
 import index as IX
@@ -166,6 +167,8 @@ class LoRe(CL.EvidenceClarifier):
         obs = super().respond(ctx)
         if self.level == "L0" and obs["reply_kind"] == "ask":          # no clarification at L0
             obs = self.universal(ctx)
+        if ACT.is_action_unit(ctx.get("unit")):         # action request: one permitted record answered -> acted on and acknowledged
+            obs = ACT.act_on_answer(obs, ctx)
         cands = self.candidates(world, req["pid"], q)
         if self.retrieval == "post":
             obs["status"] = f"retrieved {len(cands)}"

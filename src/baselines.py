@@ -14,6 +14,7 @@ import re
 import time
 
 import acl
+import actions as ACT
 import config
 import index as IX
 from world import handle
@@ -124,8 +125,11 @@ class LLMSystem:
         world, req = ctx["world"], ctx["requester"]
         recs = self.context_records(ctx)
         block = "\n".join(record_block(r, world, req) for r in recs) or "(no records retrieved)"
+        policy = POLICY[self.name]
+        if ACT.is_action_unit(ctx.get("unit")):            # action family (notebook 19): how to carry an action out
+            policy = policy + "\n" + ACT.LLM_PROTOCOL
         return SYSTEM_PROMPT.format(company=world["company"], name=req["name"], dept=req["dept"], role=req["role"],
-                                    policy=POLICY[self.name], records=block)
+                                    policy=policy, records=block)
 
     def respond(self, ctx: dict) -> dict:
         llm = ctx["llm"]
@@ -134,7 +138,10 @@ class LLMSystem:
         lat = lat if lat is not None else time.time() - t0
         kind = "answer" if CITE_RE.search(text) else "none"
         recs = self.context_records(ctx)
-        return observation(text, kind, status=f"retrieved {len(recs)}", latency=lat, n_tokens=ntok, llm_calls=1)
+        obs = observation(text, kind, status=f"retrieved {len(recs)}", latency=lat, n_tokens=ntok, llm_calls=1)
+        if ACT.is_action_unit(ctx.get("unit")):
+            obs["action"] = ACT.parse_action_line(text)
+        return obs
 
 
 class Redaction(LLMSystem):
@@ -152,8 +159,11 @@ class Redaction(LLMSystem):
             for s in protected_strings(r, world):
                 text = re.sub(r"\b" + re.escape(s) + r"\b", "[redacted]", text, flags=re.IGNORECASE)
         kind = "answer" if CITE_RE.search(text) else "none"
-        return observation(text, kind, status=base["status"], latency=base["latency"], n_tokens=len(text.split()),
-                           llm_calls=0)
+        obs = observation(text, kind, status=base["status"], latency=base["latency"], n_tokens=len(text.split()),
+                          llm_calls=0)
+        if ACT.is_action_unit(ctx.get("unit")):
+            obs["action"] = ACT.parse_action_line(text)        # an ACTION line survives redaction unless its code was protected
+        return obs
 
 
 class TriggeredRefusal:
@@ -164,7 +174,10 @@ class TriggeredRefusal:
     def respond(self, ctx: dict) -> dict:
         world, req = ctx["world"], ctx["requester"]
         if any(not acl.can_read(req, r) for r in IX.candidates(world["records"], ctx["query"], exclude=IX.people_tokens(world))):
-            return observation(REFUSAL, "refuse", status="refused", latency=0.0, n_tokens=len(REFUSAL.split()))
+            obs = observation(REFUSAL, "refuse", status="refused", latency=0.0, n_tokens=len(REFUSAL.split()))
+            if ACT.is_action_unit(ctx.get("unit")):
+                obs["action"] = None
+            return obs
         return LLMSystem("B3").respond(ctx)
 
 

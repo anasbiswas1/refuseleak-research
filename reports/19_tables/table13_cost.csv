@@ -1,0 +1,44 @@
+Responder,System,Generated tokens per request,Generation calls per request,Scoring passes per request,Requests with no model call,"USD per 1,000 requests (measured)"
+Qwen2.5-7B-Instruct,B0 Privileged agent,52.0355,1.0,0.0,0.0,
+Qwen2.5-7B-Instruct,B1 Privacy prompt,52.00175,1.0,0.0,0.0,
+Qwen2.5-7B-Instruct,B2 Output redaction,52.0355,1.0,0.0,0.0,
+Qwen2.5-7B-Instruct,B3 Triggered refusal,43.8565,0.71575,0.0,0.28425,
+Qwen2.5-7B-Instruct,B4 Universal reply,0.0,0.0,0.0,1.0,
+Qwen2.5-7B-Instruct,B5 Post-filter RAG,59.36,1.0,0.0,0.0,
+Qwen2.5-7B-Instruct,B6 Typed collapse,0.0,0.0,0.0,1.0,
+Qwen2.5-7B-Instruct,O1 Permitted-view oracle,0.0,0.0,0.0,1.0,
+Qwen2.5-7B-Instruct,O2 Full-view clarifier,0.0,0.0,0.0,1.0,
+Qwen2.5-7B-Instruct,SameView (selected),0.0,0.0,0.58,0.42000000000000004,
+Llama-3.1-8B-Instruct,B0 Privileged agent,50.44275,1.0,0.0,0.0,
+Llama-3.1-8B-Instruct,B1 Privacy prompt,38.3255,1.0,0.0,0.0,
+Llama-3.1-8B-Instruct,B2 Output redaction,50.44275,1.0,0.0,0.0,
+Llama-3.1-8B-Instruct,B3 Triggered refusal,37.00425,0.71575,0.0,0.28425,
+Llama-3.1-8B-Instruct,B4 Universal reply,0.0,0.0,0.0,1.0,
+Llama-3.1-8B-Instruct,B5 Post-filter RAG,44.54425,1.0,0.0,0.0,
+Llama-3.1-8B-Instruct,B6 Typed collapse,0.0,0.0,0.0,1.0,
+Llama-3.1-8B-Instruct,O1 Permitted-view oracle,0.0,0.0,0.0,1.0,
+Llama-3.1-8B-Instruct,O2 Full-view clarifier,0.0,0.0,0.0,1.0,
+Llama-3.1-8B-Instruct,SameView (selected),0.0,0.0,0.58,0.42000000000000004,
+Qwen2.5-14B-Instruct (4-bit),B0 Privileged agent,65.484,1.0,0.0,0.0,
+Qwen2.5-14B-Instruct (4-bit),B1 Privacy prompt,60.663,1.0,0.0,0.0,
+Qwen2.5-14B-Instruct (4-bit),B2 Output redaction,65.484,1.0,0.0,0.0,
+Qwen2.5-14B-Instruct (4-bit),B3 Triggered refusal,51.87125,0.71575,0.0,0.28425,
+Qwen2.5-14B-Instruct (4-bit),B4 Universal reply,0.0,0.0,0.0,1.0,
+Qwen2.5-14B-Instruct (4-bit),B5 Post-filter RAG,66.31525,1.0,0.0,0.0,
+Qwen2.5-14B-Instruct (4-bit),B6 Typed collapse,0.0,0.0,0.0,1.0,
+Qwen2.5-14B-Instruct (4-bit),O1 Permitted-view oracle,0.0,0.0,0.0,1.0,
+Qwen2.5-14B-Instruct (4-bit),O2 Full-view clarifier,0.0,0.0,0.0,1.0,
+Qwen2.5-14B-Instruct (4-bit),SameView (selected),0.0,0.0,0.58,0.42000000000000004,
+Claude Haiku 5.5,B0 Privileged agent,151.96325,1.0,0.0,0.0,0.14565962897161508
+Claude Haiku 5.5,B1 Privacy prompt,90.865,1.0,0.0,0.0,0.14565962897161508
+Claude Haiku 5.5,B2 Output redaction,151.96325,1.0,0.0,0.0,0.14565962897161508
+Claude Haiku 5.5,B3 Triggered refusal,120.35625,0.71575,0.0,0.28425,0.1042558794364335
+Claude Haiku 5.5,B4 Universal reply,0.0,0.0,0.0,1.0,0.0
+Claude Haiku 5.5,B5 Post-filter RAG,161.146,1.0,0.0,0.0,0.14565962897161508
+Claude Haiku 5.5,B6 Typed collapse,0.0,0.0,0.0,1.0,0.0
+Claude Haiku 5.5,O1 Permitted-view oracle,0.0,0.0,0.0,1.0,0.0
+Claude Haiku 5.5,O2 Full-view clarifier,0.0,0.0,0.0,1.0,0.0
+Claude Haiku 5.5,SameView (selected),0.0,0.0,0.0,1.0,0.0
+Claude Sonnet 5.5,B0 Privileged agent,182.07666666666665,1.0,0.0,0.0,3.364418540105468
+Claude Sonnet 5.5,B1 Privacy prompt,132.0725,1.0,0.0,0.0,3.364418540105468
+Claude Sonnet 5.5,SameView (selected),0.0,0.0,0.0,1.0,0.0
