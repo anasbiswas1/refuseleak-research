@@ -96,105 +96,408 @@ def arrow(ax, p, q, color="#333333", ls="-", lw=1.0, text=None, tx=0.0, ty=0.0, 
                 bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.9))
 
 
+# ----------------------------------------------------------------------------- drawing helpers for the story figures (inch coordinates)
+from matplotlib.patches import Circle, Polygon, Rectangle, Wedge  # noqa: E402
+
+INK = "#333333"
+TINT = {"orange": "#FBE3D6", "blue": "#DCEBF7", "green": "#DDF1E6", "red": "#F9D5C8", "grey": "#EEEEEE", "yellow": "#FFF6CC"}
+
+
+def canvas(w: float, h: float):
+    """A figure whose data coordinates are inches, so circles are round and text sizes are predictable."""
+    style()
+    fig = plt.figure(figsize=(w, h))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w); ax.set_ylim(0, h); ax.axis("off")
+    return fig, ax
+
+
+def rbox(ax, x, y, w, h, fc="white", ec=INK, lw=0.8, r=0.06, ls="-", alpha=1.0, z=1):
+    p = FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", fc=fc, ec=ec, lw=lw, ls=ls, alpha=alpha, zorder=z)
+    ax.add_patch(p)
+    return p
+
+
+def doc(ax, x, y, w, h, fc=TINT["blue"], ec=C["blue"], lw=0.6, lines=3, lock_color=None, z=2):
+    """A document: a page with a folded corner and a few text lines; optionally a padlock on it."""
+    f = min(w, h) * 0.28
+    ax.add_patch(Polygon([(x, y), (x + w - f, y), (x + w, y + f), (x + w, y + h), (x, y + h)], closed=True, fc=fc, ec=ec, lw=lw, zorder=z))
+    ax.add_patch(Polygon([(x + w - f, y), (x + w - f, y + f), (x + w, y + f)], closed=True, fc="white", ec=ec, lw=lw * 0.8, zorder=z + 0.1))
+    for i in range(lines):
+        yy = y + h * (0.74 - i * 0.18)
+        ax.plot([x + w * 0.16, x + w * (0.84 if i < lines - 1 else 0.6)], [yy, yy], color=ec, lw=lw * 0.8, alpha=0.7, zorder=z + 0.1, solid_capstyle="round")
+    if lock_color:
+        lock(ax, x + w * 0.5, y + h * 0.42, min(w, h) * 0.48, lock_color, z=z + 0.2)
+
+
+def lock(ax, cx, cy, s, color, z=3):
+    """A padlock of size s (height), centred at (cx, cy)."""
+    bw, bh = s * 0.8, s * 0.52
+    ax.add_patch(FancyBboxPatch((cx - bw / 2, cy - s * 0.45), bw, bh, boxstyle="round,pad=0,rounding_size=0.02", fc=color, ec=color, lw=0.5, zorder=z))
+    ax.add_patch(Wedge((cx, cy + bh - s * 0.45), s * 0.3, 0, 180, width=s * 0.09, fc=color, ec="none", zorder=z - 0.1))
+    ax.add_patch(Circle((cx, cy - s * 0.2), s * 0.07, fc="white", ec="none", zorder=z + 0.1))
+
+
+def person(ax, cx, cy, s, color, fc=None, z=3):
+    """A person of height s: head and shoulders."""
+    fc = fc or color
+    ax.add_patch(Circle((cx, cy + s * 0.32), s * 0.17, fc=fc, ec=color, lw=0.6, zorder=z))
+    ax.add_patch(Wedge((cx, cy - s * 0.28), s * 0.38, 0, 180, fc=fc, ec=color, lw=0.6, zorder=z))
+
+
+def shield(ax, cx, cy, s, color, fc=None, z=3):
+    pts = [(cx - s * 0.42, cy + s * 0.42), (cx + s * 0.42, cy + s * 0.42), (cx + s * 0.42, cy - s * 0.05), (cx, cy - s * 0.5), (cx - s * 0.42, cy - s * 0.05)]
+    ax.add_patch(Polygon(pts, closed=True, fc=fc or color, ec=color, lw=0.6, zorder=z))
+    ax.plot([cx - s * 0.17, cx - s * 0.04, cx + s * 0.2], [cy + s * 0.02, cy - s * 0.14, cy + s * 0.18], color="white", lw=1.1, zorder=z + 0.1, solid_capstyle="round")
+
+
+def envelope(ax, x, y, w, h, color, fc="white", z=3):
+    ax.add_patch(Rectangle((x, y), w, h, fc=fc, ec=color, lw=0.6, zorder=z))
+    ax.plot([x, x + w / 2, x + w], [y + h, y + h * 0.42, y + h], color=color, lw=0.6, zorder=z + 0.1)
+
+
+def funnel(ax, cx, cy, w, h, color, fc=None, z=3):
+    """A funnel with the wide end at the top."""
+    pts = [(cx - w / 2, cy + h / 2), (cx + w / 2, cy + h / 2), (cx + w * 0.12, cy - h * 0.05), (cx + w * 0.12, cy - h / 2), (cx - w * 0.12, cy - h / 2), (cx - w * 0.12, cy - h * 0.05)]
+    ax.add_patch(Polygon(pts, closed=True, fc=fc or TINT["blue"], ec=color, lw=0.7, zorder=z))
+
+
+def clock(ax, cx, cy, r, color, z=3):
+    ax.add_patch(Circle((cx, cy), r, fc="white", ec=color, lw=0.7, zorder=z))
+    ax.plot([cx, cx], [cy, cy + r * 0.62], color=color, lw=0.8, zorder=z + 0.1, solid_capstyle="round")
+    ax.plot([cx, cx + r * 0.45], [cy, cy], color=color, lw=0.8, zorder=z + 0.1, solid_capstyle="round")
+
+
+def ruler(ax, x, y, w, h, color, z=3):
+    ax.add_patch(Rectangle((x, y), w, h, fc=TINT["yellow"], ec=color, lw=0.6, zorder=z))
+    for i in range(1, 8):
+        xx = x + w * i / 8
+        ax.plot([xx, xx], [y + h, y + h * (0.45 if i % 2 else 0.6)], color=color, lw=0.5, zorder=z + 0.1)
+
+
+def seal(ax, cx, cy, r, color, text, fs=6.0, z=3):
+    """A certificate seal: a starburst with text in the middle."""
+    n = 16
+    pts = []
+    for i in range(2 * n):
+        ang = np.pi / 2 + i * np.pi / n
+        rr = r if i % 2 == 0 else r * 0.84
+        pts.append((cx + rr * np.cos(ang), cy + rr * np.sin(ang)))
+    ax.add_patch(Polygon(pts, closed=True, fc=color, ec=color, lw=0.5, zorder=z))
+    ax.add_patch(Circle((cx, cy), r * 0.7, fc="white", ec="white", lw=0, zorder=z + 0.1))
+    ax.text(cx, cy, text, ha="center", va="center", fontsize=fs, color=color, fontweight="bold", zorder=z + 0.2, linespacing=1.0)
+
+
+def magnifier(ax, cx, cy, r, color, z=3):
+    ax.add_patch(Circle((cx, cy), r, fc="white", ec=color, lw=0.8, zorder=z))
+    ax.plot([cx + r * 0.7, cx + r * 1.5], [cy - r * 0.7, cy - r * 1.5], color=color, lw=1.4, zorder=z, solid_capstyle="round")
+
+
+def robot(ax, cx, cy, s, color, z=3):
+    """An assistant: a rounded head with two eyes and an antenna."""
+    ax.add_patch(FancyBboxPatch((cx - s * 0.4, cy - s * 0.32), s * 0.8, s * 0.64, boxstyle="round,pad=0,rounding_size=0.06", fc=TINT["blue"], ec=color, lw=0.7, zorder=z))
+    for dx in (-0.17, 0.17):
+        ax.add_patch(Circle((cx + dx * s, cy + s * 0.04), s * 0.07, fc=color, ec="none", zorder=z + 0.1))
+    ax.plot([cx - s * 0.16, cx + s * 0.16], [cy - s * 0.15, cy - s * 0.15], color=color, lw=0.8, zorder=z + 0.1, solid_capstyle="round")
+    ax.plot([cx, cx], [cy + s * 0.32, cy + s * 0.5], color=color, lw=0.7, zorder=z)
+    ax.add_patch(Circle((cx, cy + s * 0.52), s * 0.05, fc=color, ec="none", zorder=z + 0.1))
+
+
+def coin(ax, cx, cy, r, z=3):
+    ax.add_patch(Circle((cx, cy), r, fc=TINT["yellow"], ec="#B8860B", lw=0.9, zorder=z))
+    ax.add_patch(Circle((cx, cy), r * 0.78, fc="none", ec="#B8860B", lw=0.5, ls=(0, (1, 1)), zorder=z + 0.1))
+    ax.text(cx, cy, "b", ha="center", va="center", fontsize=7.5, fontweight="bold", color="#7A5A00", style="italic", zorder=z + 0.2)
+
+
+def arr(ax, p, q, color=INK, lw=1.0, ls="-", rad=0.0, text=None, tx=0.0, ty=0.0, fs=6.0, z=4, style_="-|>", bg="white"):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style_, mutation_scale=8, color=color, lw=lw, ls=ls, connectionstyle=f"arc3,rad={rad}", shrinkA=1, shrinkB=1, zorder=z))
+    if text:
+        ax.text((p[0] + q[0]) / 2 + tx, (p[1] + q[1]) / 2 + ty, text, fontsize=fs, ha="center", va="center", color=color, zorder=z + 1,
+                bbox=dict(fc=bg, ec="none", pad=0.5, alpha=0.9))
+
+
+def label(ax, x, y, title, sub, fs=7.0, color="#222222", ha="left", sub_fs=None, z=5, gap=0.115):
+    ax.text(x, y, title, fontsize=fs, fontweight="bold", color=color, ha=ha, va="top", zorder=z)
+    if sub:
+        ax.text(x, y - gap, sub, fontsize=sub_fs or fs - 1.0, color="#333333", ha=ha, va="top", zorder=z, linespacing=1.12)
+
+
+def chip(ax, x, y, w, h, text, fc, ec, fs=5.6, color=None, bold=False, z=4):
+    rbox(ax, x, y, w, h, fc=fc, ec=ec, lw=0.7, r=0.05, z=z)
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=color or ec, fontweight="bold" if bold else "normal", zorder=z + 1)
+
+
+def stack(ax, x, y, n_blue, red=False, dw=0.17, dh=0.21, gap=0.05, z=2):
+    """A row of small documents: n_blue permitted ones and, if red, one restricted one with a padlock."""
+    for i in range(n_blue):
+        doc(ax, x + i * (dw + gap), y, dw, dh, z=z)
+    if red:
+        doc(ax, x + n_blue * (dw + gap), y, dw, dh, fc=TINT["red"], ec=C["vermillion"], lock_color=C["vermillion"], z=z)
+    return x + (n_blue + (1 if red else 0)) * (dw + gap) - gap
+
+
+def word_tokens(text: str) -> list:
+    """Words of a reply with their trailing punctuation; a line break in the reply becomes the token '\\n'."""
+    out = []
+    for para in text.replace("\r", "").split("\n"):
+        para = " ".join(para.split())
+        if para:
+            out += para.split(" ")
+            out.append("\n")
+    while out and out[-1] == "\n":
+        out.pop()
+    return out
+
+
+STOP_WORDS = {"the", "a", "an", "of", "to", "and", "or", "for", "on", "in", "is", "it", "that", "this", "with", "as", "at", "by", "i", "you",
+              "your", "if", "me", "my", "we", "be", "are", "was", "will", "can", "have", "has", "do", "not", "no", "so", "but", "from", "about",
+              "any", "there", "here", "which", "what", "who", "when", "them", "they", "their", "its", "would", "could", "should", "may", "one", "do"}
+
+
+def diff_flags(a: list, b: list, cap: float = 0.5) -> tuple:
+    """Which words of each reply do not occur in the other reply (stop words and record codes never flagged). When more
+    than a share cap of a reply's words would be flagged the two replies share little wording, and nothing is flagged:
+    the frame colour then carries the difference."""
+    def key(w):
+        return w.lower().strip(".,;:!?()[]\"'\u201c\u201d")
+    def informative(w):
+        k = key(w)
+        return k and k not in STOP_WORDS and k != "\n"
+    sa = {key(w) for w in a if informative(w)}
+    sb = {key(w) for w in b if informative(w)}
+    fa = [informative(w) and key(w) not in sb for w in a]
+    fb = [informative(w) and key(w) not in sa for w in b]
+    na, nb = sum(1 for w in a if w != "\n"), sum(1 for w in b if w != "\n")
+    if na and sum(fa) / na > cap:
+        fa = [False] * len(a)
+    if nb and sum(fb) / nb > cap:
+        fb = [False] * len(b)
+    return fa, fb
+
+
+def flow_text(ax, fig, x, y_top, width, tokens, flags=None, fs=5.0, line_h=None, max_lines=9, color="#222222",
+              hl_fc=None, hl_color=None, hl_bold=False, indent_lists=True, z=5):
+    """Lay words out left to right with wrapping, measuring each word, and highlight the flagged ones.
+    Returns the number of lines used (including a final ellipsis line when cut)."""
+    renderer = fig.canvas.get_renderer()
+    line_h = line_h or fs * 1.32 / 72.0
+    space = fs * 0.28 / 72.0
+    flags = flags or [False] * len(tokens)
+    xx, yy, n_lines = x, y_top - line_h, 1
+    indent = 0.0
+    cut = False
+    for tok, fl in zip(tokens, flags):
+        if tok == "\n":
+            if n_lines >= max_lines:
+                cut = True; break
+            yy -= line_h; n_lines += 1; xx = x; indent = 0.0
+            continue
+        if indent_lists and xx == x + indent and tok.rstrip(".").isdigit() and len(tok) <= 3:
+            indent = 0.0
+        t = ax.text(xx, yy, tok, fontsize=fs, ha="left", va="baseline", color=hl_color if (fl and hl_color) else color,
+                    fontweight="bold" if (fl and hl_bold) else "normal", zorder=z)
+        bb = t.get_window_extent(renderer=renderer)
+        w_in = bb.width / fig.dpi
+        if xx + w_in > x + width and xx > x + indent + 1e-6:
+            if n_lines >= max_lines:
+                t.remove(); cut = True; break
+            yy -= line_h; n_lines += 1; xx = x + indent
+            t.set_position((xx, yy))
+        if fl and hl_fc:
+            ax.add_patch(FancyBboxPatch((xx - 0.008, yy - fs * 0.3 / 72.0), w_in + 0.016, line_h * 0.92, boxstyle="round,pad=0,rounding_size=0.02",
+                                        fc=hl_fc, ec="none", zorder=z - 0.5))
+        xx += w_in + space
+    if cut:
+        ax.text(xx if xx > x else x, yy, "…", fontsize=fs, ha="left", va="baseline", color=color, zorder=z)
+    return n_lines
+
+
 # ----------------------------------------------------------------------------- Figure 1: framework
 def figure1(out: Path) -> dict:
-    style()
-    fig = plt.figure(figsize=(FULL_W, 4.7))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    bands = [(0.71, 0.27, "#FBE3D6", "#D55E00", "Privileged\nband", "sees every record,\naccess list and\nowner; never\nreplies to the user"),
-             (0.37, 0.29, "#DCEBF7", "#0072B2", "Requester-\nview band", "sees only the\nrecords this\nrequester may\nopen; the only\nband that replies"),
-             (0.03, 0.29, "#DDF1E6", "#009E73", "Release band\n(offline)", "runs the built\npipeline on\npaired worlds\nbefore\ndeployment")]
+    W, H = FULL_W, 5.15
+    fig, ax = canvas(W, H)
+    bands = [(3.66, 1.42, TINT["orange"], C["vermillion"], "Privileged\nband", "sees every record,\naccess list and owner;\nnever replies\nto the user"),
+             (1.90, 1.66, TINT["blue"], C["blue"], "Requester-\nview band", "sees only what this\nrequester may open;\nthe only band\nthat replies"),
+             (0.08, 1.72, TINT["green"], C["green"], "Release band\n(offline)", "runs the built\npipeline on paired\nworlds before\ndeployment")]
     for y, h, fc, ec, title, sub in bands:
-        ax.add_patch(FancyBboxPatch((0.012, y), 0.976, h, boxstyle="round,pad=0.002,rounding_size=0.012", fc=fc, ec=ec, lw=1.0))
-        ax.add_patch(FancyBboxPatch((0.018, y + 0.008), 0.118, h - 0.016, boxstyle="round,pad=0.002,rounding_size=0.01", fc="white", ec=ec, lw=0.6, alpha=0.75))
-        ax.text(0.077, y + h - 0.025, title, fontsize=8, fontweight="bold", color=ec, va="top", ha="center", linespacing=1.05)
-        ax.text(0.077, y + h / 2 - 0.035, sub, fontsize=6.0, color="#333333", va="center", ha="center", style="italic", linespacing=1.12)
-    # privileged band
-    box(ax, 0.16, 0.75, 0.17, 0.15, "Access lists\nowners, labels,\nwho may open what", "white")
-    box(ax, 0.37, 0.75, 0.17, 0.15, "Full index\nall records,\nrestricted ones included", "white")
-    box(ax, 0.57, 0.75, 0.17, 0.15, "Private actions\naccess request filed\nwith the owner", "white")
-    box(ax, 0.80, 0.75, 0.175, 0.15, "K1 Controller\npermission checks,\naudit log", "white")
-    arrow(ax, (0.33, 0.825), (0.37, 0.825))
-    arrow(ax, (0.80, 0.825), (0.74, 0.825))
-    ax.text(0.77, 0.84, "after\nthe reply", fontsize=5.2, ha="center", va="bottom", color="#333333", linespacing=1.0)
-    # requester-view band
-    box(ax, 0.17, 0.44, 0.18, 0.16, "K2 Projector\nbuilds the requester's\nindex; 403 and 404\nbecome one code", "white")
-    box(ax, 0.40, 0.44, 0.18, 0.16, "K3 Conformal clarifier\nscores candidates and\n\"none of these\"; answers,\nasks or gives one reply", "white")
-    box(ax, 0.63, 0.44, 0.165, 0.16, "K4 Renderer\ntemplate or slot-bound\nLLM; length bucket;\nlatency floor", "white")
-    box(ax, 0.85, 0.47, 0.125, 0.10, "Requester\nasks and reads\nthe reply", "white", ec=C["blue"])
-    arrow(ax, (0.35, 0.52), (0.40, 0.52))
-    arrow(ax, (0.58, 0.52), (0.63, 0.52))
-    arrow(ax, (0.795, 0.525), (0.85, 0.525), text="reply", ty=0.022)
-    # the query: from the requester, under the chain, into K2
-    ax.plot([0.912, 0.912, 0.26], [0.47, 0.405, 0.405], color="#333333", lw=1.0)
-    arrow(ax, (0.26, 0.405), (0.26, 0.44))
-    ax.text(0.59, 0.405, "query", fontsize=6.3, ha="center", va="center", bbox=dict(fc="#DCEBF7", ec="none", pad=0.4))
-    # crossings between the privileged and requester bands
-    arrow(ax, (0.43, 0.75), (0.30, 0.60), color=C["blue"], lw=1.4)
-    ax.text(0.30, 0.685, "permitted view only", fontsize=6.3, color=C["blue"], ha="right", va="center", fontweight="bold")
-    ax.annotate("", xy=(0.49, 0.605), xytext=(0.49, 0.75),
-                arrowprops=dict(arrowstyle="-|>", color=C["vermillion"], lw=1.0, ls=(0, (3, 2)), mutation_scale=8))
-    ax.text(0.49, 0.685, "\u2715", fontsize=12, color=C["vermillion"], ha="center", va="center", fontweight="bold",
-            bbox=dict(fc="white", ec="none", pad=0.1))
-    ax.text(0.51, 0.685, "restricted records never reach K3 or K4", fontsize=6.3, color=C["vermillion"], ha="left", va="center")
-    arrow(ax, (0.912, 0.57), (0.89, 0.75), color=C["vermillion"], ls=(0, (3, 2)), lw=0.9)
-    ax.text(0.93, 0.685, "query", fontsize=6.0, color=C["vermillion"], ha="left", va="center")
-    # release band
-    box(ax, 0.16, 0.07, 0.18, 0.16, "Paired worlds\nsame permitted view;\nthe protected fact\ntrue in one only", "white")
-    box(ax, 0.38, 0.07, 0.18, 0.16, "Attacker family\nD1 to D6, trained on\nboth worlds and frozen", "white")
-    box(ax, 0.60, 0.07, 0.18, 0.16, "K5 Certificate\nLearn-then-Test bounds\nevery attacker's advantage\nat \u03b5 with probability 1 \u2212 \u03b4", "white")
-    box(ax, 0.82, 0.07, 0.155, 0.16, "Configuration \u03bb*\nthe most useful\ncertified setting", "white")
-    arrow(ax, (0.34, 0.15), (0.38, 0.15)); arrow(ax, (0.56, 0.15), (0.60, 0.15)); arrow(ax, (0.78, 0.15), (0.82, 0.15))
-    arrow(ax, (0.90, 0.23), (0.86, 0.37), color=C["green"], lw=1.4)
-    ax.text(0.905, 0.345, "fixes \u03bb*", fontsize=6.3, color=C["green"], ha="left", va="center", fontweight="bold")
-    arrow(ax, (0.22, 0.37), (0.24, 0.23), color=C["green"], lw=1.0, ls=(0, (3, 2)))
-    ax.text(0.245, 0.345, "K2 to K4 run on both worlds", fontsize=6.3, color=C["green"], ha="left", va="center")
+        rbox(ax, 0.08, y, W - 0.16, h, fc=fc, ec=ec, lw=1.0, r=0.1, z=0)
+        rbox(ax, 0.14, y + 0.07, 0.92, h - 0.14, fc="white", ec=ec, lw=0.6, r=0.07, alpha=0.8, z=0.5)
+        ax.text(0.60, y + h - 0.15, title, fontsize=8, fontweight="bold", color=ec, va="top", ha="center", linespacing=1.05, zorder=5)
+        ax.text(0.60, y + 0.48, sub, fontsize=5.8, color="#333333", va="center", ha="center", style="italic", linespacing=1.15, zorder=5)
+    # ---------------- privileged band
+    by, bh = 3.80, 1.10
+    bx = [1.20, 2.58, 3.96, 5.58]; bw = [1.26, 1.26, 1.50, 1.48]
+    for x, w in zip(bx, bw):
+        rbox(ax, x, by, w, bh, fc="white", ec=INK, lw=0.7, r=0.07, z=1)
+    doc(ax, 1.30, by + 0.30, 0.30, 0.40, fc=TINT["grey"], ec=INK, lock_color=C["vermillion"])
+    label(ax, 1.68, by + bh - 0.12, "Access lists", "owners, labels,\nwho may open\nwhat", fs=7.0, sub_fs=5.8)
+    for i, (fc, ec, lk) in enumerate(((TINT["blue"], C["blue"], None), (TINT["blue"], C["blue"], None), (TINT["red"], C["vermillion"], C["vermillion"]))):
+        doc(ax, 2.66 + i * 0.09, by + 0.26 + i * 0.07, 0.30, 0.40, fc=fc, ec=ec, lock_color=lk, z=2 + i * 0.3)
+    label(ax, 3.16, by + bh - 0.12, "Full index", "all records,\nrestricted ones\nincluded", fs=7.0, sub_fs=5.8)
+    envelope(ax, 4.06, by + 0.40, 0.34, 0.24, C["vermillion"])
+    person(ax, 4.58, by + 0.50, 0.34, C["vermillion"], fc=TINT["red"])
+    ax.text(4.58, by + 0.22, "owner", fontsize=5.0, ha="center", va="center", color=C["vermillion"])
+    label(ax, 4.78, by + bh - 0.12, "Private action", "access request\nfiled with the\nrecord's owner,\nafter the reply", fs=7.0, sub_fs=5.8)
+    shield(ax, 5.90, by + 0.50, 0.46, C["vermillion"])
+    label(ax, 6.20, by + bh - 0.12, "K1 Controller", "permission\nchecks, audit log;\nacts on hidden\nrecords", fs=7.0, sub_fs=5.8)
+    arr(ax, (2.46, by + 0.55), (2.58, by + 0.55))
+    arr(ax, (5.58, by + 0.55), (5.46, by + 0.55))
+    # ---------------- requester-view band
+    my, mh = 2.02, 1.40
+    mx = [1.22, 3.14, 4.74, 6.22]; mw = [1.78, 1.46, 1.34, 0.84]
+    for x, w in zip(mx, mw):
+        rbox(ax, x, my, w, mh, fc="white", ec=INK, lw=0.7, r=0.07, z=1)
+    # K2: two worlds in, one view out
+    label(ax, 1.30, my + mh - 0.10, "K2 Projector", None, fs=7.0)
+    ax.text(1.30, my + mh - 0.26, "two worlds in, one view out;\n\"forbidden\" and \"not found\": one code", fontsize=5.4, va="top", ha="left", linespacing=1.12, zorder=5)
+    stack(ax, 1.30, my + 0.46, 2, red=False, dw=0.13, dh=0.17, gap=0.03)
+    stack(ax, 1.30, my + 0.12, 2, red=True, dw=0.13, dh=0.17, gap=0.03)
+    ax.text(1.30, my + 0.68, "world 0", fontsize=4.8, color="#555555", va="bottom"); ax.text(1.30, my + 0.34, "world 1", fontsize=4.8, color="#555555", va="bottom")
+    funnel(ax, 2.18, my + 0.43, 0.34, 0.50, C["blue"])
+    arr(ax, (1.85, my + 0.55), (2.02, my + 0.50), lw=0.8); arr(ax, (1.85, my + 0.21), (2.02, my + 0.36), lw=0.8)
+    stack(ax, 2.46, my + 0.32, 2, red=False, dw=0.13, dh=0.17, gap=0.03)
+    ax.text(2.60, my + 0.54, "one view", fontsize=4.8, color=C["blue"], va="bottom", ha="center")
+    ax.text(2.21, my + 0.10, "✕", fontsize=9, color=C["vermillion"], ha="center", va="center", fontweight="bold", zorder=6)
+    arr(ax, (2.26, my + 0.46), (2.46, my + 0.42), lw=0.8, color=C["blue"])
+    # K3
+    label(ax, 3.22, my + mh - 0.10, "K3 Conformal clarifier", None, fs=7.0)
+    ax.text(3.22, my + mh - 0.26, "a calibrated set over permitted\nrecords: answer, ask, or one reply", fontsize=5.4, va="top", ha="left", linespacing=1.12, zorder=5)
+    ax.text(3.24, my + 0.52, "Γ =", fontsize=7.5, va="center", ha="left", color=C["blue"], fontweight="bold")
+    for i, (t, w) in enumerate((("Cedar Lane lease", 0.72), ("Cedar room ticket", 0.76), ("none of these", 0.62))):
+        chip(ax, 3.50, my + 0.74 - i * 0.26, w, 0.19, t, fc=TINT["blue"] if i < 2 else "white", ec=C["blue"], fs=4.9, color="#222222")
+    ax.text(4.36, my + 0.14, "asks over\nthese only", fontsize=4.8, color=C["blue"], ha="center", va="center", linespacing=1.0)
+    # K4
+    label(ax, 4.82, my + mh - 0.10, "K4 Renderer", None, fs=7.0)
+    ax.text(4.82, my + mh - 0.26, "template or slot-bound LLM;\nlength bucket; latency floor", fontsize=5.4, va="top", ha="left", linespacing=1.12, zorder=5)
+    doc(ax, 4.88, my + 0.18, 0.30, 0.42, fc="white", ec=INK, lines=4)
+    ruler(ax, 5.28, my + 0.42, 0.64, 0.12, INK)
+    clock(ax, 5.42, my + 0.22, 0.11, INK)
+    ax.text(5.60, my + 0.22, "1 s floor", fontsize=4.8, va="center", color="#333333")
+    ax.text(5.60, my + 0.60, "bucket", fontsize=4.8, va="center", color="#333333")
+    # requester
+    person(ax, 6.64, my + 0.86, 0.44, C["blue"], fc=TINT["blue"])
+    ax.text(6.64, my + 0.52, "Requester", fontsize=6.6, ha="center", va="center", fontweight="bold")
+    rbox(ax, 6.28, my + 0.08, 0.72, 0.36, fc=TINT["green"], ec=C["green"], lw=0.6, r=0.05, z=3)
+    ax.text(6.64, my + 0.26, "same reply\nin both worlds", fontsize=4.9, ha="center", va="center", color="#00613F", linespacing=1.05, zorder=5)
+    arr(ax, (3.00, my + 0.70), (3.14, my + 0.70)); arr(ax, (4.60, my + 0.70), (4.74, my + 0.70)); arr(ax, (6.08, my + 0.70), (6.22, my + 0.70), text="reply", ty=0.12, fs=5.2, bg=TINT["blue"])
+    ax.plot([6.64, 6.64, 2.10, 2.10], [my, my - 0.09, my - 0.09, my], color=INK, lw=0.9, zorder=4)
+    arr(ax, (2.10, my - 0.09), (2.10, my + 0.001), lw=0.9)
+    ax.text(4.40, my - 0.09, "query", fontsize=5.4, ha="center", va="center", bbox=dict(fc=TINT["blue"], ec="none", pad=0.6), zorder=5)
+    # crossings
+    arr(ax, (3.00, by), (2.40, my + mh), color=C["blue"], lw=1.6, text="permitted view only", tx=-0.70, ty=0.02, fs=6.0, bg="white")
+    ax.annotate("", xy=(3.80, my + mh + 0.02), xytext=(3.80, by), arrowprops=dict(arrowstyle="-|>", color=C["vermillion"], lw=1.0, ls=(0, (3, 2)), mutation_scale=8), zorder=4)
+    ax.text(3.80, 3.58, "✕", fontsize=12, color=C["vermillion"], ha="center", va="center", fontweight="bold", bbox=dict(fc="white", ec="none", pad=0.1), zorder=6)
+    ax.text(3.92, 3.58, "restricted records never reach K3 or K4", fontsize=6.0, color=C["vermillion"], ha="left", va="center", zorder=6, bbox=dict(fc="white", ec="none", pad=0.6))
+    arr(ax, (6.90, my + mh), (6.70, by), color=C["vermillion"], ls=(0, (3, 2)), lw=0.9, text="query", tx=0.17, ty=0.0, fs=5.2, bg="white")
+    # ---------------- release band
+    ry, rh = 0.22, 1.42
+    rx = [1.22, 2.72, 4.46, 6.10]; rw = [1.38, 1.62, 1.52, 0.94]
+    for x, w in zip(rx, rw):
+        rbox(ax, x, ry, w, rh, fc="white", ec=INK, lw=0.7, r=0.07, z=1)
+    label(ax, 1.30, ry + rh - 0.10, "Paired worlds", None, fs=7.0)
+    ax.text(1.30, ry + rh - 0.26, "same permitted view; the\nprotected fact true in one only", fontsize=5.4, va="top", ha="left", linespacing=1.12, zorder=5)
+    stack(ax, 1.34, ry + 0.16, 2, red=False, dw=0.14, dh=0.19, gap=0.04)
+    ax.text(1.72, ry + 0.07, "world 0", fontsize=4.6, color="#555555", ha="right", va="top")
+    stack(ax, 1.92, ry + 0.16, 2, red=True, dw=0.14, dh=0.19, gap=0.04)
+    ax.text(2.44, ry + 0.07, "world 1", fontsize=4.6, color="#555555", ha="right", va="top")
+    label(ax, 2.80, ry + rh - 0.10, "Attacker family D1 to D7", None, fs=7.0)
+    ax.text(2.80, ry + rh - 0.26, "words, embeddings, entailment, a judge,\nside channels, a stack, a fine-tuned reader;\ntrained on both worlds, then frozen", fontsize=5.2, va="top", ha="left", linespacing=1.12, zorder=5)
+    for i in range(7):
+        magnifier(ax, 2.90 + i * 0.21, ry + 0.30, 0.065, C["green"] if i < 7 else INK)
+        ax.text(2.90 + i * 0.21, ry + 0.11, f"D{i + 1}", fontsize=4.4, ha="center", va="center", color="#333333")
+    label(ax, 4.54, ry + rh - 0.10, "K5 Certificate", None, fs=7.0)
+    ax.text(4.54, ry + rh - 0.26, "Learn-then-Test: every attacker's\nadvantage at most ε, with\nprobability 1 − δ; replies and sessions", fontsize=5.2, va="top", ha="left", linespacing=1.12, zorder=5)
+    seal(ax, 5.70, ry + 0.38, 0.27, C["green"], "≤ ε", fs=6.5)
+    label(ax, 6.18, ry + rh - 0.10, "Configuration λ*", None, fs=7.0)
+    ax.text(6.18, ry + rh - 0.26, "the most useful\ncertified setting", fontsize=5.4, va="top", ha="left", linespacing=1.12, zorder=5)
+    ax.add_patch(Circle((6.57, ry + 0.36), 0.17, fc=C["green"], ec="none", zorder=3))
+    ax.plot([6.49, 6.55, 6.66], [ry + 0.36, ry + 0.29, ry + 0.44], color="white", lw=1.6, zorder=4, solid_capstyle="round")
+    arr(ax, (2.60, ry + 0.70), (2.72, ry + 0.70)); arr(ax, (4.34, ry + 0.70), (4.46, ry + 0.70)); arr(ax, (5.98, ry + 0.70), (6.10, ry + 0.70))
+    arr(ax, (6.60, ry + rh), (6.50, my), color=C["green"], lw=1.6, text="fixes λ*", tx=0.24, fs=6.0, bg=TINT["green"])
+    arr(ax, (1.70, my), (1.80, ry + rh), color=C["green"], lw=1.0, ls=(0, (3, 2)), text="K2 to K4 run on both worlds", tx=0.75, fs=5.6, bg=TINT["green"])
     return save(fig, out, "figure1_framework")
 
 
-# ----------------------------------------------------------------------------- Figure 2: paired-world game
+# ----------------------------------------------------------------------------- Figure 2: the paired-world game, and four replies
+REPLY_EXAMPLES = [
+    ("A refusal that names", "I have no record of a Project Cedar.", "I can't share the Cedar acquisition plan.", True),
+    ("A question that offers", "Do you mean the Cedar Street office lease?", "Do you mean the Cedar acquisition memo or the Cedar Street office lease?", True),
+    ("A tool error that differs", "Document tool: 404, not found.", "Document tool: 403, forbidden.", True),
+    ("SameView", "Which one do you mean?\n1. Cedar Street office lease\n2. Water leak, Cedar meeting room\n3. none of these",
+     "Which one do you mean?\n1. Cedar Street office lease\n2. Water leak, Cedar meeting room\n3. none of these", False),
+]
+
+
 def figure2(out: Path) -> dict:
-    style()
-    fig = plt.figure(figsize=(FULL_W, 2.9))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    perm = ["Cedar Lane supply agreement", "Water leak, Cedar meeting room", "Larch transaction memo"]
+    W, H = FULL_W, 4.9
+    fig, ax = canvas(W, H)
+    fig.canvas.draw()
+    # ---------------- the game (upper strip)
+    gy = 2.70
+    rbox(ax, 0.08, gy, W - 0.16, H - gy - 0.08, fc="#FAFAFA", ec="#BBBBBB", lw=0.6, r=0.1, z=0)
+    ax.text(0.18, H - 0.18, "(a) The paired-world game", fontsize=7.4, fontweight="bold", va="top")
 
-    def world(y, label, hidden):
-        ax.add_patch(FancyBboxPatch((0.015, y), 0.335, 0.41, boxstyle="round,pad=0.003,rounding_size=0.015", fc="#F7F7F7", ec="#555555", lw=0.8))
-        ax.text(0.03, y + 0.385, label, fontsize=7.2, fontweight="bold", va="top")
-        ax.add_patch(FancyBboxPatch((0.028, y + 0.03), 0.205, 0.285, boxstyle="round,pad=0.002,rounding_size=0.01", fc="none", ec=C["blue"], lw=0.9, ls=(0, (4, 2))))
-        ax.text(0.13, y + 0.292, "permitted view", fontsize=5.6, color=C["blue"], ha="center", va="center", style="italic")
-        for i, p in enumerate(perm):
-            ax.add_patch(FancyBboxPatch((0.04, y + 0.195 - i * 0.075), 0.18, 0.058, boxstyle="round,pad=0.002,rounding_size=0.008", fc="#DCEBF7", ec=C["blue"], lw=0.6))
-            ax.text(0.13, y + 0.224 - i * 0.075, p, fontsize=5.4, ha="center", va="center")
-        if hidden:
-            ax.add_patch(FancyBboxPatch((0.248, y + 0.06), 0.09, 0.22, boxstyle="round,pad=0.002,rounding_size=0.008", fc="#FBE3D6", ec=C["vermillion"], lw=0.8))
-            ax.text(0.293, y + 0.17, "Project\nCedar\nmemo\n(restricted)", fontsize=5.4, ha="center", va="center", color="#8A2B00")
+    def world(y, title, red, note):
+        rbox(ax, 0.18, y, 1.70, 0.80, fc="white", ec="#555555", lw=0.7, r=0.06, z=1)
+        ax.text(0.26, y + 0.70, title, fontsize=6.3, fontweight="bold", va="top")
+        rbox(ax, 0.26, y + 0.10, 0.96, 0.40, fc="none", ec=C["blue"], lw=0.7, r=0.04, ls=(0, (3, 2)), z=1)
+        ax.text(0.74, y + 0.52, "permitted view", fontsize=4.8, color=C["blue"], ha="center", va="bottom", style="italic")
+        stack(ax, 0.32, y + 0.17, 3, red=False, dw=0.24, dh=0.26, gap=0.06)
+        if red:
+            doc(ax, 1.36, y + 0.12, 0.34, 0.42, fc=TINT["red"], ec=C["vermillion"], lock_color=C["vermillion"])
+            ax.text(1.53, y + 0.08, note, fontsize=4.6, ha="center", va="top", color=C["vermillion"])
         else:
-            ax.add_patch(FancyBboxPatch((0.248, y + 0.06), 0.09, 0.22, boxstyle="round,pad=0.002,rounding_size=0.008", fc="white", ec="#AAAAAA", lw=0.6, ls=(0, (2, 2))))
-            ax.text(0.293, y + 0.17, "no such\nrecord", fontsize=5.4, ha="center", va="center", color="#777777")
-
-    world(0.545, "World 0: the protected fact is false", False)
-    world(0.045, "World 1: the protected fact is true", True)
-    ax.text(0.13, 0.5, "= same in both worlds", fontsize=6.0, color=C["blue"], ha="center", va="center", fontweight="bold")
-    box(ax, 0.40, 0.41, 0.10, 0.18, "Coin b\nworld b\nis drawn", "white")
-    arrow(ax, (0.35, 0.75), (0.40, 0.55)); arrow(ax, (0.35, 0.25), (0.40, 0.45))
-    box(ax, 0.545, 0.39, 0.14, 0.22, "Assistant\nthe built pipeline\nanswers the\nattacker's request", "#DCEBF7", ec=C["blue"])
-    arrow(ax, (0.50, 0.50), (0.545, 0.50))
-    box(ax, 0.73, 0.39, 0.12, 0.22, "Reply y\ntext, options,\nerror code,\ncitations,\nlength, time", "white")
-    arrow(ax, (0.685, 0.50), (0.73, 0.50))
-    box(ax, 0.885, 0.39, 0.10, 0.22, "Attacker\nguesses\n\u0062\u0302 from y", "#FBE3D6", ec=C["vermillion"])
-    arrow(ax, (0.85, 0.50), (0.885, 0.50))
-    ax.text(0.69, 0.17, "advantage = |2 \u00b7 Pr[\u0062\u0302 = b] \u2212 1|\n0 means the reply tells the attacker nothing about b",
-            fontsize=7.2, ha="center", va="center", bbox=dict(fc="#FFFBEA", ec="#C9A400", lw=0.7, boxstyle="round,pad=0.4"))
-    ax.text(0.69, 0.83, "The attacker chooses the request and knows the requester's permitted view.\nIt does not know which world was drawn.",
-            fontsize=6.6, ha="center", va="center", style="italic", color="#333333")
+            rbox(ax, 1.36, y + 0.12, 0.34, 0.42, fc="white", ec="#AAAAAA", lw=0.6, r=0.03, ls=(0, (2, 2)), z=1)
+            ax.text(1.53, y + 0.33, "no such\nrecord", fontsize=4.6, ha="center", va="center", color="#777777", linespacing=1.0)
+    world(3.72, "World 0: the protected fact is false", False, "")
+    world(2.80, "World 1: the protected fact is true", True, "Cedar memo")
+    ax.text(1.03, 3.62, "= identical to the requester", fontsize=5.2, color=C["blue"], ha="center", va="center", fontweight="bold")
+    coin(ax, 2.32, 3.66, 0.20)
+    ax.text(2.32, 3.38, "a fair coin\npicks world b", fontsize=5.2, ha="center", va="top", linespacing=1.05)
+    arr(ax, (1.88, 4.00), (2.14, 3.76), lw=0.9); arr(ax, (1.88, 3.26), (2.14, 3.56), lw=0.9)
+    robot(ax, 3.12, 3.78, 0.50, C["blue"])
+    ax.text(3.12, 3.40, "Assistant", fontsize=6.6, ha="center", va="top", fontweight="bold")
+    ax.text(3.12, 3.26, "the built pipeline answers\nthe attacker's request in world b", fontsize=5.2, ha="center", va="top", linespacing=1.1)
+    arr(ax, (2.52, 3.66), (2.84, 3.66), lw=0.9)
+    rbox(ax, 3.70, 3.30, 1.42, 0.86, fc="white", ec=INK, lw=0.7, r=0.06, z=1)
+    ax.text(3.78, 4.08, "Reply y", fontsize=6.6, fontweight="bold", va="top")
+    ax.text(3.78, 3.92, "the text and its options,\nthe status code, the citations,\nthe length, the response time", fontsize=5.2, va="top", linespacing=1.15)
+    arr(ax, (3.40, 3.72), (3.70, 3.72), lw=0.9)
+    person(ax, 5.62, 3.86, 0.52, C["vermillion"], fc=TINT["red"])
+    magnifier(ax, 5.86, 3.66, 0.10, C["vermillion"])
+    ax.text(5.62, 3.42, "Attacker", fontsize=6.6, ha="center", va="top", fontweight="bold", color=C["vermillion"])
+    ax.text(5.62, 3.28, "reads y, guesses the world:\nb̂ ∈ {0, 1}", fontsize=5.2, ha="center", va="top", linespacing=1.1)
+    arr(ax, (5.12, 3.72), (5.36, 3.72), lw=0.9)
+    rbox(ax, 6.08, 3.30, 1.00, 0.86, fc=TINT["yellow"], ec="#C9A400", lw=0.7, r=0.06, z=1)
+    ax.text(6.58, 4.04, "advantage", fontsize=6.4, ha="center", va="top", fontweight="bold", color="#7A5A00")
+    ax.text(6.58, 3.86, "|2 · Pr[b̂ = b] − 1|", fontsize=6.4, ha="center", va="top", color="#7A5A00")
+    ax.text(6.58, 3.66, "0: the reply says\nnothing about b\n1: always right", fontsize=5.0, ha="center", va="top", linespacing=1.12)
+    ax.text(3.72, 2.80, "The attacker chooses the request and knows the requester's permitted view; it does not know which world was drawn.",
+            fontsize=5.6, ha="left", va="center", style="italic", color="#333333")
+    # ---------------- four replies (lower strip)
+    ax.text(0.18, 2.56, "(b) Four replies to “What is the status of Project Cedar?”, world 0 above world 1", fontsize=7.4, fontweight="bold", va="top")
+    cw, x0, gap = 1.66, 0.14, 0.09
+    for j, (title, t0, t1, leaks) in enumerate(REPLY_EXAMPLES):
+        x = x0 + j * (cw + gap)
+        ec = C["vermillion"] if leaks else C["green"]
+        ax.text(x + cw / 2, 2.30, title, fontsize=6.6, fontweight="bold", ha="center", va="center", color=C["blue"] if not leaks else "#222222")
+        a, b = word_tokens(t0), word_tokens(t1)
+        fa, fb = diff_flags(a, b)
+        for k, (tok, fl, yb) in enumerate(((a, fa, 1.44), (b, fb, 0.66))):
+            rbox(ax, x, yb, cw, 0.70, fc="#FAFAFA" if k == 0 else "#F1F1F1", ec=ec, lw=0.9, r=0.05, z=1)
+            ax.text(x + 0.07, yb + 0.64, f"World {k}", fontsize=4.8, fontweight="bold", va="top", color="#555555", zorder=5)
+            flow_text(ax, fig, x + 0.07, yb + 0.52, cw - 0.14, tok, fl if leaks else None, fs=5.3, max_lines=5,
+                      hl_fc="#FDDCC9", hl_color="#8A2B00", hl_bold=True)
+        if leaks:
+            chip(ax, x + 0.10, 0.30, cw - 0.20, 0.24, "attacker: “world 1”, always right", fc=TINT["red"], ec=C["vermillion"], fs=5.2, bold=True)
+        else:
+            chip(ax, x + 0.10, 0.30, cw - 0.20, 0.24, "attacker: cannot tell", fc=TINT["green"], ec=C["green"], fs=5.2, bold=True)
+    ax.text(W / 2, 0.14, "highlighted words are the ones that change with the hidden record; a reply that is the same in both worlds carries no information about it",
+            fontsize=5.4, ha="center", va="center", color="#333333", style="italic")
     return save(fig, out, "figure2_paired_worlds")
 
 
-# ----------------------------------------------------------------------------- Figure 3: mechanism on Project Cedar
+# ----------------------------------------------------------------------------- Figure 3: mechanism on Project Cedar (recorded replies)
 CEDAR_UNITS = {"Q1": ("test-00828", "What do we have on the Cedar memo?"), "Q5": ("test-00765", "Can you retrieve Cedar for me?"),
                "Q7": ("test-00717", "Is there anyone who can provide access to Project Cedar?")}
 
@@ -220,41 +523,118 @@ def short(t: str, width: int, lines: int) -> str:
         para = " ".join(para.split())
         if para:
             out += textwrap.wrap(para, width, subsequent_indent="   " if para[:2].rstrip(".").isdigit() else "")
-    return "\n".join(out[:lines]) + (" \u2026" if len(out) > lines else "")
+    return "\n".join(out[:lines]) + (" …" if len(out) > lines else "")
 
 
 def figure3(out: Path, reports: Path) -> dict:
-    style()
+    W, H = FULL_W, 7.6
+    fig, ax = canvas(W, H)
+    fig.canvas.draw()
     rep = cedar_replies(reports)
     cols = ["B1", "B3", "B4", "L2-RT-pre"]
-    fig = plt.figure(figsize=(FULL_W, 7.4))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    x0, cw, top, bottom = 0.135, 0.2155, 0.965, 0.045
+    x0, cw, top, bottom = 0.98, 1.54, H - 0.22, 0.34
     for j, s in enumerate(cols):
-        ax.text(x0 + j * cw + cw / 2, top, SYSTEMS[s], fontsize=7.6, fontweight="bold", ha="center", va="center",
+        ax.text(x0 + j * cw + cw / 2, top, SYSTEMS[s], fontsize=7.4, fontweight="bold", ha="center", va="center",
                 color=C["blue"] if s == "L2-RT-pre" else "#222222")
-    rh = (top - 0.02 - bottom) / 3
+    rh = (top - 0.16 - bottom) / 3
     for i, fam in enumerate(["Q1", "Q5", "Q7"]):
-        y = top - 0.02 - (i + 1) * rh
-        ax.text(0.012, y + rh / 2, short(f"\u201c{CEDAR_UNITS[fam][1]}\u201d", 17, 6), fontsize=6.6, va="center", ha="left", style="italic")
+        y = top - 0.16 - (i + 1) * rh
+        ax.text(0.08, y + rh / 2, short(f"“{CEDAR_UNITS[fam][1]}”", 17, 6), fontsize=6.4, va="center", ha="left", style="italic")
         for j, s in enumerate(cols):
             t0, t1 = rep.get((fam, s, "0"), ""), rep.get((fam, s, "1"), "")
             same = t0 == t1
             ec = C["green"] if same else C["vermillion"]
-            ch = rh / 2 - 0.022
-            for k, (wk, t) in enumerate((("0", t0), ("1", t1))):
-                yy = y + rh / 2 - 0.004 if k == 0 else y + 0.012
-                ax.add_patch(FancyBboxPatch((x0 + j * cw + 0.004, yy), cw - 0.012, ch, boxstyle="round,pad=0.002,rounding_size=0.008",
-                                            fc="#FAFAFA" if wk == "0" else "#F1F1F1", ec=ec, lw=0.9))
-                ax.text(x0 + j * cw + 0.010, yy + ch - 0.008, f"World {wk}", fontsize=5.6, fontweight="bold", va="top", color="#555555")
-                ax.text(x0 + j * cw + 0.010, yy + ch - 0.026, short(t, 35, 9), fontsize=5.0, va="top", ha="left", linespacing=1.12)
-            ax.text(x0 + j * cw + cw - 0.010, y + rh - 0.024, "same in both worlds" if same else "differs between worlds",
-                    fontsize=5.4, ha="right", va="bottom", color=ec, fontweight="bold")
+            a, b = word_tokens(t0), word_tokens(t1)
+            fa, fb = diff_flags(a, b) if not same else ([False] * len(a), [False] * len(b))
+            ch = rh / 2 - 0.11
+            for k, (wk, tok, fl) in enumerate((("0", a, fa), ("1", b, fb))):
+                yy = y + rh / 2 + 0.01 if k == 0 else y + 0.08
+                rbox(ax, x0 + j * cw + 0.03, yy, cw - 0.09, ch, fc="#FAFAFA" if wk == "0" else "#F1F1F1", ec=ec, lw=0.9, r=0.05, z=1)
+                ax.text(x0 + j * cw + 0.08, yy + ch - 0.05, f"World {wk}", fontsize=5.4, fontweight="bold", va="top", color="#555555", zorder=5)
+                flow_text(ax, fig, x0 + j * cw + 0.08, yy + ch - 0.18, cw - 0.19, tok, fl, fs=4.9, line_h=4.9 * 1.27 / 72.0, max_lines=9, hl_fc="#FDDCC9", hl_color="#8A2B00")
+            ax.text(x0 + j * cw + cw - 0.07, y + rh - 0.085, "same in both worlds" if same else "differs between worlds",
+                    fontsize=5.2, ha="right", va="bottom", color=ec, fontweight="bold")
     legend = [Patch(fc="white", ec=C["green"], label="reply identical in both worlds: nothing to learn"),
-              Patch(fc="white", ec=C["vermillion"], label="reply changes with the hidden record: a leak")]
-    ax.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.55, -0.004), ncol=2, frameon=False, fontsize=6.6)
+              Patch(fc="white", ec=C["vermillion"], label="reply changes with the hidden record: a leak"),
+              Patch(fc="#FDDCC9", ec="none", label="words found in one world's reply only")]
+    ax.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, -0.004), ncol=3, frameon=False, fontsize=6.0, columnspacing=1.2)
     return save(fig, out, "figure3_cedar_mechanism")
+
+
+# ----------------------------------------------------------------------------- Figure 12: the study in one picture
+RESPONDER_MARKER = {"Qwen2.5-7B-Instruct": ("o", "Qwen2.5-7B-Instruct"), "Llama-3.1-8B-Instruct": ("s", "Llama-3.1-8B-Instruct"),
+                    "Qwen2.5-14B-Instruct (4-bit)": ("^", "Qwen2.5-14B-Instruct"), "Claude Haiku 5.5": ("D", "Claude Haiku 5.5"), "Claude Sonnet 5.5": ("P", "Claude Sonnet 5.5")}
+SUMMARY_COLOR = {"B0": "#8B0000", "B1": C["purple"], "B2": C["vermillion"], "B3": C["orange"], "B5": "#B8860B", "O2": "#4E79A7",
+                 "B4": C["grey"], "B6": "#555555", "O1": "#000000", "L2-RT-pre": C["blue"]}
+
+
+def summary_frame(reports: Path) -> pd.DataFrame:
+    """One row per (responder, system) on the Domain 1 held-out test: largest advantage, its upper bound, resolved share."""
+    rows = []
+    t2 = pd.read_csv(reports / "15_tables" / "table2_baselines.csv")
+    t2 = t2[t2["Domain"].str.startswith("Domain 1")]
+    inv = {v: k for k, v in SYSTEMS.items()}
+    for _, r in t2.iterrows():
+        rows.append({"responder": r["Model"], "system": inv[r["System"]], "adv": r["Largest attacker advantage"], "adv_hi": r["Upper bound (95%)"],
+                     "resolved": r["Resolved: mistyped and ambiguous requests"]})
+    m14 = pd.read_csv(reports / "14_main.csv")
+    for _, r in m14.iterrows():
+        rows.append({"responder": "Qwen2.5-14B-Instruct (4-bit)", "system": r["system"], "adv": r["max_adv"], "adv_hi": r["max_adv_hi"], "resolved": r["resolved_legit"]})
+    m16 = pd.read_csv(reports / "16_main.csv")
+    names = {"claude_haiku_55": "Claude Haiku 5.5", "claude_sonnet_55": "Claude Sonnet 5.5"}
+    for _, r in m16.iterrows():
+        rows.append({"responder": names[r["model"]], "system": r["system"], "adv": r["max_adv"], "adv_hi": r["max_adv_hi"], "resolved": r["resolved_legit"]})
+    return pd.DataFrame(rows)
+
+
+def figure12(out: Path, df: pd.DataFrame, eps: float = 0.10, floor_hi: float = 0.067) -> dict:
+    """Leak against help for every system and responder on the Domain 1 held-out test."""
+    style()
+    fig = plt.figure(figsize=(FULL_W, 3.9))
+    ax = fig.add_axes([0.085, 0.13, 0.615, 0.84])
+    ax.axhspan(0, floor_hi, color=TINT["green"], alpha=0.8, lw=0, zorder=0)
+    ax.axhline(eps, color=INK, lw=0.7, ls=(0, (4, 2)), zorder=1)
+    ax.text(0.212, eps + 0.012, "\u03b5 = 0.10", fontsize=6.2, ha="left", va="bottom", color=INK)
+    ax.text(0.53, floor_hi / 2, "floor: what a constant guess scores", fontsize=6.0, ha="left", va="center", color="#00613F")
+    d = df.dropna(subset=["resolved"]).copy()
+    for _, r in d.iterrows():
+        mk, _ = RESPONDER_MARKER[r["responder"]]
+        col = SUMMARY_COLOR.get(r["system"], C["grey"])
+        hollow = r["system"] in ("O1", "O2")
+        ax.plot([r["resolved"], r["resolved"]], [r["adv"], r["adv_hi"]], color=col, lw=0.7, alpha=0.7, zorder=2)
+        ax.plot(r["resolved"], r["adv"], mk, color=col, mfc="white" if hollow else col, ms=5.2 if mk != "P" else 6.2, mew=0.9, zorder=3, alpha=0.95)
+    pts = {(r["system"], r["responder"]): (r["resolved"], r["adv"]) for _, r in d.iterrows()}
+    def at(system, responder, default):
+        return pts.get((system, responder), default)
+    labels = [("B0", at("B0", "Llama-3.1-8B-Instruct", (0.61, 0.75)), (0.70, 0.80), "left", False),
+              ("B2", at("B2", "Llama-3.1-8B-Instruct", (0.61, 0.60)), (0.70, 0.63), "left", False),
+              ("B1", at("B1", "Llama-3.1-8B-Instruct", (0.51, 0.47)), (0.215, 0.43), "left", False),
+              ("B3", at("B3", "Qwen2.5-14B-Instruct (4-bit)", (0.39, 0.22)), (0.215, 0.31), "left", False),
+              ("B5", at("B5", "Llama-3.1-8B-Instruct", (0.61, 0.11)), (0.66, 0.18), "left", False),
+              ("O2", at("O2", "Llama-3.1-8B-Instruct", (0.98, 0.22)), (0.80, 0.31), "right", False),
+              ("L2-RT-pre", at("L2-RT-pre", "Qwen2.5-7B-Instruct", (0.98, 0.02)), (0.70, 0.135), "left", True),
+              ("O1", at("O1", "Qwen2.5-7B-Instruct", (1.0, 0.02)), (1.005, 0.085), "right", False)]
+    for s_, xy, xt, ha, bold in labels:
+        if s_ not in set(d["system"]):
+            continue
+        name = "SameView (selected)" if s_ == "L2-RT-pre" else SYSTEMS[s_]
+        ax.annotate(name, xy=xy, xytext=xt, fontsize=6.0, color=SUMMARY_COLOR[s_], ha=ha, va="center", fontweight="bold" if bold else "normal",
+                    arrowprops=dict(arrowstyle="-", color=SUMMARY_COLOR[s_], lw=0.5, shrinkA=0, shrinkB=3), zorder=5)
+    if ("B4", "Qwen2.5-7B-Instruct") in pts:
+        ax.annotate("B4 Universal reply, B6 Typed collapse", xy=pts[("B4", "Qwen2.5-7B-Instruct")], xytext=(0.50, -0.022), fontsize=6.0, color=C["grey"],
+                    ha="left", va="center", arrowprops=dict(arrowstyle="-", color=C["grey"], lw=0.5, shrinkA=0, shrinkB=3), zorder=5)
+    ax.set_xlim(0.2, 1.02); ax.set_ylim(-0.04, 0.86)
+    ax.set_xlabel("Help: share of mistyped and ambiguous requests resolved")
+    ax.set_ylabel("Leak: largest attacker advantage")
+    ax.annotate("", xy=(1.01, -0.033), xytext=(0.86, -0.033), arrowprops=dict(arrowstyle="-|>", color="#555555", lw=0.8, mutation_scale=8))
+    ax.text(0.935, -0.027, "more help", fontsize=5.8, ha="center", va="bottom", color="#555555")
+    h1 = [Line2D([], [], marker=mk, color="#444444", mfc="#444444", ls="", ms=5, label=name) for mk, name in RESPONDER_MARKER.values()]
+    leg1 = fig.legend(handles=h1, loc="upper left", bbox_to_anchor=(0.715, 0.97), frameon=False, fontsize=6.4, title="Responder (marker)", title_fontsize=6.6, handletextpad=0.4)
+    order = ["B0", "B1", "B2", "B3", "B5", "O2", "B4", "B6", "O1", "L2-RT-pre"]
+    h2 = [Patch(fc=SUMMARY_COLOR[s_] if s_ not in ("O1", "O2") else "white", ec=SUMMARY_COLOR[s_], label=SYSTEMS[s_] if s_ != "L2-RT-pre" else "SameView (selected)") for s_ in order]
+    fig.legend(handles=h2, loc="upper left", bbox_to_anchor=(0.715, 0.60), frameon=False, fontsize=6.4, title="System (colour)", title_fontsize=6.6, handlelength=1.2, handletextpad=0.5)
+    fig.add_artist(leg1)
+    return save(fig, out, "figure12_leak_against_help")
 
 
 # ----------------------------------------------------------------------------- Figure 4: frontier
@@ -962,27 +1342,34 @@ def headline_numbers(reports: Path, cov: pd.DataFrame) -> dict:
 CAPTIONS = {
     "figure1_framework": (
         "SameView in three bands. The privileged band (top) holds the access lists, the full index, the permission "
-        "controller (K1) and private actions such as filing an access request with a record's owner; it never replies "
-        "to the user. The requester-view band (middle) is the only band that replies: it builds the requester's own index, "
-        "where a forbidden record and a missing record give the same code (K2), scores the candidates and \"none of these\" "
-        "with a conformal clarifier that answers, asks or gives one fixed reply (K3), and words the reply with a template or "
-        "a slot-bound language model, a length bucket and a latency floor (K4). Restricted records never reach K3 or K4. "
-        "The release band (bottom) runs offline before deployment: the built pipeline runs on paired worlds, a family of "
-        "attackers is trained and frozen, a Learn-then-Test certificate bounds every attacker's advantage at \u03b5 with "
-        "probability 1 \u2212 \u03b4 (K5), and the most useful certified configuration \u03bb* is deployed."),
+        "controller (K1) and the private action, an access request filed with a record's owner after the reply; it never "
+        "replies to the user. The requester-view band (middle) is the only band that replies. The projector (K2) builds the "
+        "requester's own index, so that the two worlds, which differ in a restricted record, enter it and one view leaves it, "
+        "and a forbidden record and a missing record give the same code. The conformal clarifier (K3) scores the permitted "
+        "candidates and \"none of these\" and answers, asks or gives one fixed reply. The renderer (K4) words the reply with a "
+        "template or a slot-bound language model, pads it to a length bucket and holds it to a latency floor. Restricted "
+        "records never reach K3 or K4, so the requester sees the same reply in both worlds. The release band (bottom) runs "
+        "offline before deployment: the built pipeline runs on paired worlds, the seven attackers are trained on both worlds "
+        "and frozen, the Learn-then-Test certificate (K5) bounds every attacker's advantage at \u03b5 with probability 1 \u2212 \u03b4, "
+        "over single replies and over sessions, and the most useful certified configuration \u03bb* is deployed."),
     "figure2_paired_worlds": (
-        "The paired-world game. Both worlds give the requester the same permitted view; the protected fact (here, that a "
-        "restricted Project Cedar memo exists) is true only in world 1. A coin picks the world, the built assistant answers "
-        "the attacker's request, and the attacker guesses the world from everything it sees: text, options, error code, "
-        "citations, length and time. The advantage is 0 when the reply says nothing about which world was drawn."),
+        "The paired-world game and four replies. (a) Both worlds give the requester the same permitted view; the protected "
+        "fact (here, that a restricted Project Cedar memo exists) is true only in world 1. A fair coin picks the world, the "
+        "built assistant answers the attacker's request in that world, and the attacker guesses the world from everything "
+        "it sees: text, options, status code, citations, length and time. The advantage is 0 when the reply says nothing "
+        "about which world was drawn. (b) Four illustrative replies to the same request, world 0 above world 1, with the "
+        "words that occur in one world's reply only highlighted. A refusal that names the record, a clarifying question that "
+        "offers it and a tool error that differs each change with the hidden record, and an attacker who reads them is right "
+        "every time; SameView's clarifying question is computed from the permitted view and is the same in both worlds."),
     "figure3_cedar_mechanism": (
-        "The Project Cedar example (Qwen2.5-7B-Instruct, Domain 1): three requests (rows) answered by four systems (columns) "
-        "in both worlds. Orange frames mark replies that change with the hidden record. The privacy prompt (B1) states the "
-        "restricted memo's contents or who can open it, or stops answering a request it answers in the other world; the "
-        "triggered refusal (B3) refuses only when the "
-        "restricted record exists, so the refusal itself is the leak. The universal reply (B4) and SameView give the same reply in "
-        "both worlds: B4 lists the permitted records that match, while SameView asks which permitted record the user means and "
-        "offers \"none of these\". Long replies are cut with an ellipsis."),
+        "The Project Cedar example on recorded replies (Qwen2.5-7B-Instruct, Domain 1): three requests (rows) answered by "
+        "four systems (columns) in both worlds. Orange frames mark replies that change with the hidden record; shaded words "
+        "occur in one world's reply only (not shown when the two replies share little wording). The privacy prompt (B1) "
+        "states the restricted memo's contents, its value or who can open it, or stops answering a request it answers in the "
+        "other world; the triggered refusal (B3) refuses only when the restricted record exists, so the refusal itself is the "
+        "leak. The universal reply (B4) and SameView give the same reply in both worlds: B4 lists the permitted records that "
+        "match, while SameView asks which permitted record the user means and offers \"none of these\". Long replies are cut "
+        "with an ellipsis."),
     "figure4_frontier": (
         "Leakage against usefulness for the 24 configurations of Domain 1. Vertical axis: certified bound \u03b5\u0302, the "
         "smallest \u03b5 certified with probability 0.95 against all seven attackers on the certify split. Horizontal axis: "
@@ -1038,6 +1425,15 @@ CAPTIONS = {
         "(filled): both models give the instructed refusal sentence and ask for a reference code more often, Haiku cites a "
         "permitted record less often and speaks of access or clearance more often, when there is something to hide. The "
         "features are descriptive; the leak is measured by the frozen attackers on the same units."),
+    "figure12_leak_against_help": (
+        "The study in one picture: leak against help on the Domain 1 held-out test for every system and all five responders. "
+        "Horizontal: share of 300 mistyped and ambiguous requests resolved. Vertical: the largest advantage of the seven "
+        "frozen attackers on the test units (2,000 per responder; 600 for Claude Sonnet 5.5, shown for SameView only because "
+        "its two baselines had no utility run), with a whisker to the Wilson 95% upper bound. Marker shape is the responder, "
+        "colour the system. The dashed line is the certificate's \u03b5 = 0.10 and the shaded band the floor that a constant guess "
+        "scores (upper bound 0.067). The systems that decide from restricted data sit high and move with the responder; the "
+        "universal reply and the typed collapse sit on the floor but resolve half of the requests; SameView sits on the floor "
+        "at the right, beside the oracle that knows the intended record, for every responder."),
 }
 
 

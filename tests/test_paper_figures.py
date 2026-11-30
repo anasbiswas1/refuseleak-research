@@ -119,3 +119,27 @@ def test_captions_cover_every_figure(tmp_path):
         assert f"**Figure {i}.**" in text and name in text
     for cap in F.CAPTIONS.values():
         assert "\u2014" not in cap and not F.CODE_KEY.search(cap)
+
+
+def test_word_highlighting_marks_only_words_unique_to_one_reply():
+    a = F.word_tokens("Do you mean the Cedar Street office lease?")
+    b = F.word_tokens("Do you mean the Cedar acquisition memo or the Cedar Street office lease?")
+    fa, fb = F.diff_flags(a, b)
+    assert not any(fa) and [w for w, f in zip(b, fb) if f] == ["acquisition", "memo"]
+    # replies that share little wording get no highlights: the frame carries the difference
+    c = F.word_tokens("I can't help with that request.")
+    d = F.word_tokens("Here are the details of the Cedar Lane Security supply agreement, managed by Arjun Khan.")
+    fc, fd = F.diff_flags(c, d)
+    assert not any(fd)
+    assert F.word_tokens("one\n\ntwo") == ["one", "\n", "two"]
+
+
+def test_figure12_from_a_synthetic_summary(tmp_path):
+    rows = []
+    for resp in F.RESPONDER_MARKER:
+        for s, adv, res in (("B0", 0.6, 0.55), ("B1", 0.4, 0.5), ("B3", 0.2, 0.45), ("B5", 0.1, 0.6), ("O2", 0.2, 0.98), ("B4", 0.023, 0.48),
+                            ("B6", 0.023, 0.48), ("O1", 0.023, 1.0), ("L2-RT-pre", 0.025, 0.98)):
+            rows.append({"responder": resp, "system": s, "adv": adv, "adv_hi": adv + 0.04, "resolved": res if not (resp.endswith("Sonnet 5.5") and s != "L2-RT-pre") else float("nan")})
+    r = F.figure12(tmp_path, pd.DataFrame(rows))
+    assert r["name"] == "figure12_leak_against_help" and r["code_keys"] == [] and r["png_pixels"][0] == round(F.FULL_W * F.DPI)
+    assert "figure12_leak_against_help" in F.CAPTIONS and list(F.CAPTIONS)[-1] == "figure12_leak_against_help"

@@ -217,19 +217,22 @@ class AnthropicChat:
     prompt as the system field, the query and the earlier turns as messages. Token counts come from the response."""
 
     def __init__(self, tag: str, meter: CostMeter, client=None):
-        import anthropic
         self.tag, self.meter = tag, meter
         self.model_id = config.API_MODELS[tag]
-        self.client = client or anthropic.Anthropic(max_retries=8, timeout=120)
+        if client is None:
+            import anthropic                      # the SDK is needed only for a real client; tests pass a stand-in
+            client = anthropic.Anthropic(max_retries=8, timeout=120)
+        self.client = client
         self.thinking = dict(config.API_THINKING.get(tag) or {}) or None
         self.thinking_rejected: str | None = None       # set if the API refused the thinking setting; the call is then made without it
 
     def _create(self, **kw):
-        import anthropic
+        import sys
+        bad_request = getattr(sys.modules.get("anthropic"), "BadRequestError", ())   # the SDK's class when the SDK is loaded
         if self.thinking and not self.thinking_rejected:
             try:
                 return self.client.messages.create(thinking=self.thinking, **kw)
-            except anthropic.BadRequestError as e:
+            except bad_request as e:
                 if "thinking" not in str(e).lower():
                     raise
                 self.thinking_rejected = str(e)[:200]

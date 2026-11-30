@@ -148,6 +148,10 @@ Md Anas Biswas | 13 November 2026 | Repository: refuseleak-research
 
 - Mechanism of the compliant refusal leak (notebook 17): the privacy-prompt replies of the Claude responders (notebook 16) are compared across the two worlds of each held-out unit: reply length and citations (paired, per secret), five named reply features, and the word n-grams chosen on the training split. Descriptive only; the leak is measured by the frozen attackers of notebook 16. Figure 11.
 
+## Amendments made with notebook 18 (25 November 2026)
+
+- Figures redrawn as a story (notebook 18): Figure 1 (framework with icons and the two-worlds-in, one-view-out projector; attacker family D1 to D7), Figure 2 (the game plus four illustrative replies with the words unique to one world highlighted), Figure 3 (recorded Project Cedar replies with the words unique to one world shaded), and the new Figure 12 (leak against help for every system and all five responders). No number changes.
+
 **Research Plan and Implementation Plan (v1)**
 
 **When Refusal Reveals: Certified Leak-Free Refusals and Clarifications for LLM Agents**
