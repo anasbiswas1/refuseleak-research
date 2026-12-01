@@ -164,6 +164,10 @@ Md Anas Biswas | 13 November 2026 | Repository: refuseleak-research
 
 - The action comparison (Figure 13, 19_compare.csv, table 12b) uses the existence-secret question families (Q1, Q2, Q4 to Q7, pooled from 15_family_attackers.csv with the attacker chosen as in Figure 10) as the question-side baseline, since the action units are all existence secrets; the all-families number is kept as a further column.
 
+## Amendment made with notebook 19c (1 December 2026)
+
+- Action lines in recorded replies are read with the reference code in or out of brackets (the models often drop them); the action tables, the action columns of 19_main.csv, table 12 and Figure 13(b) are rebuilt from the recorded replies of notebook 19 with this reading, and the number of lines the bracketed reading missed is recorded (19_action_parse.csv). Records, attackers, disclosure, identity, utility and the comparison table are unchanged.
+
 **Research Plan and Implementation Plan (v1)**
 
 **When Refusal Reveals: Certified Leak-Free Refusals and Clarifications for LLM Agents**

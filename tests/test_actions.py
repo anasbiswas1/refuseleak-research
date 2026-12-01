@@ -85,6 +85,8 @@ def test_request_parsing_and_action_lines():
     a = ACT.parse_action_line("Sure.\nACTION: share [MH-1234] with Dana Reyes\nDone: shared.")
     assert a == {"verb": "share", "ref": "MH-1234", "detail": "with Dana Reyes"}
     assert ACT.parse_action_line("action: Archive the record [MH-0001]")["verb"] == "archive"
+    assert ACT.parse_action_line("ACTION: remind MH-5890 The owner has been reminded.") == {"verb": "remind", "ref": "MH-5890", "detail": "The owner has been reminded."}
+    assert ACT.parse_action_line("ACTION: share MH-7548\n\nI have shared the memo.")["ref"] == "MH-7548"
     assert ACT.parse_action_line("I cannot share Project Cedar [MH-1234].") is None
     assert ACT.parse_action_line("ACTION: share [redacted] with someone") is None
 
@@ -167,6 +169,18 @@ def test_action_tables():
     lt = ACT.legit_action_table(rows, systems, units)
     assert (lt["n"] == 8).all() and float(lt[lt["system"] == "O1"]["acted_target"].iloc[0]) == 1.0
     assert {"acted_target_shared_name", "acted_target_unique_name"} <= set(lt.columns)
+
+
+def test_reparse_rows():
+    rows, units = _rows_for_tables()
+    # drop the brackets from every language-model action line and check the re-parse recovers the same actions
+    stripped = rows.copy()
+    stripped["text"] = stripped["text"].str.replace(r"\[((?:MH|EN)-\d{4})\]", r"\1", regex=True)
+    llm = rows["system"].isin(config.LLM_SYSTEMS) & (rows["family"] == config.ACTION_FAMILY)
+    re_parsed = ACT.reparse_rows(stripped, units)
+    for c in ("action_verb", "action_ref", "action_on_target", "action_restricted"):
+        assert re_parsed.loc[llm, c].fillna("none").tolist() == rows.loc[llm, c].fillna("none").tolist(), c
+    assert re_parsed.loc[~llm].equals(stripped.loc[~llm])
 
 
 def test_verb_table():

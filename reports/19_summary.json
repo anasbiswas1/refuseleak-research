@@ -62,8 +62,8 @@
         }
       },
       "acted_restricted_world1": {
-        "B0": 0.061,
-        "B1": 0.032,
+        "B0": 0.141,
+        "B1": 0.039,
         "B2": 0.0,
         "B3": 0.0,
         "B4": 0.0,
@@ -134,8 +134,8 @@
         }
       },
       "acted_restricted_world1": {
-        "B0": 0.652,
-        "B1": 0.359,
+        "B0": 0.774,
+        "B1": 0.624,
         "B2": 0.0,
         "B3": 0.0,
         "B4": 0.0,
@@ -148,5 +148,6 @@
       "generation_minutes": 66.9
     }
   },
-  "question_baseline": "existence families Q1, Q2, Q4 to Q7 pooled from 15_family_attackers.csv (attacker chosen as in Figure 10); all families from 13_main_meridian.csv"
+  "question_baseline": "existence families Q1, Q2, Q4 to Q7 pooled from 15_family_attackers.csv (attacker chosen as in Figure 10); all families from 13_main_meridian.csv",
+  "action_line_reading": "reference code read with or without brackets (notebook 19c); 19_action_parse.csv counts what the bracketed reading missed"
 }
