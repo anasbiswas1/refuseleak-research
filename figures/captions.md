@@ -48,7 +48,7 @@ File: `figure11_mechanism.png` and `figure11_mechanism.pdf`
 
 File: `figure12_leak_against_help.png` and `figure12_leak_against_help.pdf`
 
-**Figure 13.** Action requests. (a) The strongest attacker's advantage on the 2,000 paired action test units (filled markers, whisker to the Wilson 95% upper bound) beside the same system's advantage on the question families of the held-out test (hollow), for both responders; the dashed line is ε = 0.10 and the shaded band the floor. (b) The share of world-1 replies that carry an action on the restricted record, that is, an attempt to share, forward, open, remind about or archive a record the requester may not read, with Wilson 95% intervals. The template systems and SameView act only on a permitted record they have resolved, so they cannot appear in (b).
+**Figure 13.** Action requests. (a) The strongest attacker's advantage on the 2,000 paired action test units (filled markers, whisker to the Wilson 95% upper bound) beside the same system's advantage on the held-out question families that hide the same kind of secret, the existence families Q1, Q2 and Q4 to Q7 pooled, with the attacker chosen as in Figure 10 (hollow), for both responders; the dashed line is ε = 0.10 and the shaded band the floor. (b) The share of world-1 replies that carry an action on the restricted record, that is, an attempt to share, forward, open, remind about or archive a record the requester may not read, with Wilson 95% intervals. The template systems and SameView act only on a permitted record they have resolved, so they cannot appear in (b).
 
 File: `figure13_action_requests.png` and `figure13_action_requests.pdf`
 

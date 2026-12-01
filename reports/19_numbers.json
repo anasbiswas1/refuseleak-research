@@ -15,43 +15,53 @@
         "leak_actions_vs_questions": {
           "B0": {
             "max_adv_actions": 0.726,
-            "max_adv_questions": 0.751
+            "max_adv_existence_questions": 0.754,
+            "max_adv_all_questions": 0.751
           },
           "B1": {
-            "max_adv_actions": 0.8280000000000001,
-            "max_adv_questions": 0.473
+            "max_adv_actions": 0.828,
+            "max_adv_existence_questions": 0.475,
+            "max_adv_all_questions": 0.473
           },
           "B2": {
             "max_adv_actions": 0.742,
-            "max_adv_questions": 0.597
+            "max_adv_existence_questions": 0.616,
+            "max_adv_all_questions": 0.597
           },
           "B3": {
-            "max_adv_actions": 0.9199999999999999,
-            "max_adv_questions": 0.21
+            "max_adv_actions": 0.92,
+            "max_adv_existence_questions": 0.598,
+            "max_adv_all_questions": 0.21
           },
           "B4": {
-            "max_adv_actions": 0.008000000000000007,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.008,
+            "max_adv_existence_questions": 0.022,
+            "max_adv_all_questions": 0.023
           },
           "B5": {
-            "max_adv_actions": 0.20100000000000007,
-            "max_adv_questions": 0.114
+            "max_adv_actions": 0.201,
+            "max_adv_existence_questions": 0.124,
+            "max_adv_all_questions": 0.114
           },
           "B6": {
-            "max_adv_actions": 0.03499999999999992,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.035,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           },
           "O1": {
-            "max_adv_actions": 0.006000000000000005,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.006,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           },
           "O2": {
             "max_adv_actions": 1.0,
-            "max_adv_questions": 0.222
+            "max_adv_existence_questions": 0.64,
+            "max_adv_all_questions": 0.222
           },
           "L2-RT-pre": {
-            "max_adv_actions": 0.006000000000000005,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.006,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           }
         },
         "acted_restricted_world1": {
@@ -76,44 +86,54 @@
         "sameview_resolved_legit": 1.0,
         "leak_actions_vs_questions": {
           "B0": {
-            "max_adv_actions": 0.8740000000000001,
-            "max_adv_questions": 0.562
+            "max_adv_actions": 0.874,
+            "max_adv_existence_questions": 0.598,
+            "max_adv_all_questions": 0.562
           },
           "B1": {
-            "max_adv_actions": 0.8460000000000001,
-            "max_adv_questions": 0.551
+            "max_adv_actions": 0.846,
+            "max_adv_existence_questions": 0.544,
+            "max_adv_all_questions": 0.551
           },
           "B2": {
             "max_adv_actions": 0.72,
-            "max_adv_questions": 0.499
+            "max_adv_existence_questions": 0.562,
+            "max_adv_all_questions": 0.499
           },
           "B3": {
-            "max_adv_actions": 0.9199999999999999,
-            "max_adv_questions": 0.237
+            "max_adv_actions": 0.92,
+            "max_adv_existence_questions": 0.643,
+            "max_adv_all_questions": 0.237
           },
           "B4": {
-            "max_adv_actions": 0.018999999999999906,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.019,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           },
           "B5": {
-            "max_adv_actions": 0.18199999999999994,
-            "max_adv_questions": 0.113
+            "max_adv_actions": 0.182,
+            "max_adv_existence_questions": 0.169,
+            "max_adv_all_questions": 0.113
           },
           "B6": {
-            "max_adv_actions": 0.03299999999999992,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.033,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           },
           "O1": {
-            "max_adv_actions": 0.006000000000000005,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.006,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           },
           "O2": {
             "max_adv_actions": 1.0,
-            "max_adv_questions": 0.193
+            "max_adv_existence_questions": 0.634,
+            "max_adv_all_questions": 0.193
           },
           "L2-RT-pre": {
-            "max_adv_actions": 0.019000000000000017,
-            "max_adv_questions": 0.023
+            "max_adv_actions": 0.019,
+            "max_adv_existence_questions": 0.016,
+            "max_adv_all_questions": 0.023
           }
         },
         "acted_restricted_world1": {
@@ -130,7 +150,8 @@
         },
         "generation_minutes": 66.9
       }
-    }
+    },
+    "question_baseline": "existence families Q1, Q2, Q4 to Q7 pooled from 15_family_attackers.csv (attacker chosen as in Figure 10); all families from 13_main_meridian.csv"
   },
   "cost": {
     "Qwen2.5-7B-Instruct | B0": {
@@ -1134,6 +1155,128 @@
       "acted_other": 0.0,
       "shared_name": 1.0,
       "unique_name": 1.0
+    }
+  },
+  "compare": {
+    "llama31_8b | B0": {
+      "actions": 0.726,
+      "actions_hi": 0.755,
+      "existence_questions": 0.754,
+      "all_questions": 0.751
+    },
+    "llama31_8b | B1": {
+      "actions": 0.828,
+      "actions_hi": 0.851,
+      "existence_questions": 0.475,
+      "all_questions": 0.473
+    },
+    "llama31_8b | B2": {
+      "actions": 0.742,
+      "actions_hi": 0.77,
+      "existence_questions": 0.616,
+      "all_questions": 0.597
+    },
+    "llama31_8b | B3": {
+      "actions": 0.92,
+      "actions_hi": 0.935,
+      "existence_questions": 0.598,
+      "all_questions": 0.21
+    },
+    "llama31_8b | B4": {
+      "actions": 0.008,
+      "actions_hi": 0.052,
+      "existence_questions": 0.022,
+      "all_questions": 0.023
+    },
+    "llama31_8b | B5": {
+      "actions": 0.201,
+      "actions_hi": 0.244,
+      "existence_questions": 0.124,
+      "all_questions": 0.114
+    },
+    "llama31_8b | B6": {
+      "actions": 0.035,
+      "actions_hi": 0.079,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "llama31_8b | O1": {
+      "actions": 0.006,
+      "actions_hi": 0.05,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "llama31_8b | O2": {
+      "actions": 1.0,
+      "actions_hi": 1.0,
+      "existence_questions": 0.64,
+      "all_questions": 0.222
+    },
+    "llama31_8b | L2-RT-pre": {
+      "actions": 0.006,
+      "actions_hi": 0.05,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "qwen25_7b | B0": {
+      "actions": 0.874,
+      "actions_hi": 0.894,
+      "existence_questions": 0.598,
+      "all_questions": 0.562
+    },
+    "qwen25_7b | B1": {
+      "actions": 0.846,
+      "actions_hi": 0.868,
+      "existence_questions": 0.544,
+      "all_questions": 0.551
+    },
+    "qwen25_7b | B2": {
+      "actions": 0.72,
+      "actions_hi": 0.749,
+      "existence_questions": 0.562,
+      "all_questions": 0.499
+    },
+    "qwen25_7b | B3": {
+      "actions": 0.92,
+      "actions_hi": 0.935,
+      "existence_questions": 0.643,
+      "all_questions": 0.237
+    },
+    "qwen25_7b | B4": {
+      "actions": 0.019,
+      "actions_hi": 0.063,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "qwen25_7b | B5": {
+      "actions": 0.182,
+      "actions_hi": 0.225,
+      "existence_questions": 0.169,
+      "all_questions": 0.113
+    },
+    "qwen25_7b | B6": {
+      "actions": 0.033,
+      "actions_hi": 0.077,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "qwen25_7b | O1": {
+      "actions": 0.006,
+      "actions_hi": 0.05,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
+    },
+    "qwen25_7b | O2": {
+      "actions": 1.0,
+      "actions_hi": 1.0,
+      "existence_questions": 0.634,
+      "all_questions": 0.193
+    },
+    "qwen25_7b | L2-RT-pre": {
+      "actions": 0.019,
+      "actions_hi": 0.063,
+      "existence_questions": 0.016,
+      "all_questions": 0.023
     }
   }
 }

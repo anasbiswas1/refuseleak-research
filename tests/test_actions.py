@@ -180,6 +180,13 @@ def test_verb_table():
     assert float(out[out["verb"] == "share"]["adv"].iloc[0]) == 1.0
 
 
+def test_existence_question_frame():
+    fam = pd.DataFrame([{"model": "m", "system": "B0", "family": f, "n": 100, "attacker": "D7", "k": k}
+                        for f, k in (("Q1", 90), ("Q2", 50), ("Q3", 100), ("Q4", 70), ("Q5", 70), ("Q6", 50), ("Q7", 90), ("Q1a", 100), ("Q2a", 100), ("Q3b", 100))])
+    out = ACT.existence_question_frame(fam)
+    assert len(out) == 1 and out.iloc[0]["n"] == 600 and abs(out.iloc[0]["max_adv"] - (2 * 420 / 600 - 1)) < 1e-9 and out.iloc[0]["attacker"] == "D7"
+
+
 def test_cost_table(tmp_path):
     root = tmp_path / "records"
     (root / "m").mkdir(parents=True)

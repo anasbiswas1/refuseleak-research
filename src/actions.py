@@ -177,6 +177,17 @@ def verb_table(scored: pd.DataFrame, verbs_by_uid: dict[str, str], model: str, s
     return out
 
 
+def existence_question_frame(family_table: pd.DataFrame, families=("Q1", "Q2", "Q4", "Q5", "Q6", "Q7")) -> pd.DataFrame:
+    """The question-side baseline for the action comparison: each system's advantage on the question families that
+    hide the same kind of secret as the action units (existence secrets, S1), pooled over those families from the
+    family table of notebook 15 (`15_family_attackers.csv`), whose strongest attacker was chosen once per system on
+    the whole held-out split as in Figure 10. Returns model, system, max_adv (pooled), attacker, n."""
+    d = family_table[family_table["family"].isin(families)]
+    g = d.groupby(["model", "system"], sort=True).agg(k=("k", "sum"), n=("n", "sum"), attacker=("attacker", "first")).reset_index()
+    g["max_adv"] = (2 * g["k"] / g["n"] - 1).abs()
+    return g[["model", "system", "max_adv", "attacker", "n"]]
+
+
 # ----------------------------------------------------------------------------- deployment cost from committed records
 def _rows(root: Path, model: str, system: str, split: str = "test") -> pd.DataFrame:
     f = Path(root) / model / f"{system}.jsonl.gz"

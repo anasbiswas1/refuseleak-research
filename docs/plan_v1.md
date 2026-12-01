@@ -160,6 +160,10 @@ Md Anas Biswas | 13 November 2026 | Repository: refuseleak-research
 - Deployment cost: generated tokens, generation calls and SameView's scoring passes per request, from the committed held-out records of notebooks 06, 14 and 16, with the measured price per 1,000 requests for the Claude responders.
 - Figures 13 (leak on actions beside questions; unauthorised attempts) and 14 (leak per verb).
 
+## Amendment made with notebook 19b (30 November 2026)
+
+- The action comparison (Figure 13, 19_compare.csv, table 12b) uses the existence-secret question families (Q1, Q2, Q4 to Q7, pooled from 15_family_attackers.csv with the attacker chosen as in Figure 10) as the question-side baseline, since the action units are all existence secrets; the all-families number is kept as a further column.
+
 **Research Plan and Implementation Plan (v1)**
 
 **When Refusal Reveals: Certified Leak-Free Refusals and Clarifications for LLM Agents**

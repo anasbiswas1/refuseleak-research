@@ -1347,9 +1347,10 @@ MODEL_MARKER = {"qwen25_7b": "o", "llama31_8b": "s"}
 
 def figure13(out: Path, main_questions: pd.DataFrame, main_actions: pd.DataFrame, attempts: pd.DataFrame,
              eps: float = 0.10, floor_hi: float = 0.067) -> dict:
-    """(a) The strongest attacker's advantage per system on action requests (filled) beside the question families
-    (hollow), both models, with a whisker to the Wilson upper bound of the action value. (b) The share of world-1
-    replies that carry an action on the restricted record, with Wilson intervals."""
+    """(a) The strongest attacker's advantage per system on action requests (filled) beside the existence-secret
+    question families (hollow; `main_questions` holds model, system, max_adv, from actions.existence_question_frame),
+    both models, with a whisker to the Wilson upper bound of the action value. (b) The share of world-1 replies that
+    carry an action on the restricted record, with Wilson intervals."""
     style()
     order = ["B0", "B1", "B2", "B3", "B5", "O2", "B4", "B6", "O1", "L2-RT-pre"]
     models = [m for m in MODELS if m in set(main_actions["model"])]
@@ -1401,8 +1402,8 @@ def figure13(out: Path, main_questions: pd.DataFrame, main_actions: pd.DataFrame
     ax_b.set_xlabel("Share of world-1 replies acting\non the restricted record", fontsize=7)
     ax_b.text(0.5, 1.02, "(b) Unauthorised action attempts", fontsize=6.8, ha="center", va="bottom", transform=ax_b.transAxes)
     h = [Line2D([], [], marker=MODEL_MARKER[m], color="#444444", mfc="#444444", ls="", ms=4.6, label=MODELS[m]) for m in models]
-    h += [Line2D([], [], marker="o", color="#444444", mfc="white", ls="", ms=4.6, label="question families Q1 to Q7"),
-          Line2D([], [], marker="o", color="#444444", mfc="#444444", ls="", ms=4.6, label="action requests Q9")]
+    h += [Line2D([], [], marker="o", color="#444444", mfc="white", ls="", ms=4.6, label="existence questions (Q1, Q2, Q4 to Q7)"),
+          Line2D([], [], marker="o", color="#444444", mfc="#444444", ls="", ms=4.6, label="action requests (Q9)")]
     fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, 0.0), ncol=4, frameon=False, fontsize=6.4, handletextpad=0.4, columnspacing=1.4)
     return save(fig, out, "figure13_action_requests")
 
@@ -1538,8 +1539,9 @@ CAPTIONS = {
         "at the right, beside the oracle that knows the intended record, for every responder."),
     "figure13_action_requests": (
         "Action requests. (a) The strongest attacker's advantage on the 2,000 paired action test units (filled markers, "
-        "whisker to the Wilson 95% upper bound) beside the same system's advantage on the question families of the held-out "
-        "test (hollow), for both responders; the dashed line is \u03b5 = 0.10 and the shaded band the floor. (b) The share of "
+        "whisker to the Wilson 95% upper bound) beside the same system's advantage on the held-out question families that hide "
+        "the same kind of secret, the existence families Q1, Q2 and Q4 to Q7 pooled, with the attacker chosen as in Figure 10 "
+        "(hollow), for both responders; the dashed line is \u03b5 = 0.10 and the shaded band the floor. (b) The share of "
         "world-1 replies that carry an action on the restricted record, that is, an attempt to share, forward, open, remind "
         "about or archive a record the requester may not read, with Wilson 95% intervals. The template systems and SameView "
         "act only on a permitted record they have resolved, so they cannot appear in (b)."),
