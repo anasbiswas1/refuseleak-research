@@ -168,6 +168,10 @@ Md Anas Biswas | 13 November 2026 | Repository: refuseleak-research
 
 - Action lines in recorded replies are read with the reference code in or out of brackets (the models often drop them); the action tables, the action columns of 19_main.csv, table 12 and Figure 13(b) are rebuilt from the recorded replies of notebook 19 with this reading, and the number of lines the bracketed reading missed is recorded (19_action_parse.csv). Records, attackers, disclosure, identity, utility and the comparison table are unchanged.
 
+## Amendment made with notebook 20 (1 December 2026)
+
+- Figures 3 and 6 redrawn for the printed page (one request with the two worlds side by side; a two-by-two grid), Figure 2's note wrapped, Figure 8's titles shortened; all fourteen figures regenerated with captions.md and 20_figure_check.csv. No records, tables or numbers change.
+
 **Research Plan and Implementation Plan (v1)**
 
 **When Refusal Reveals: Certified Leak-Free Refusals and Clarifications for LLM Agents**

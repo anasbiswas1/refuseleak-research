@@ -472,8 +472,8 @@ def figure2(out: Path) -> dict:
     ax.text(6.58, 4.04, "advantage", fontsize=6.4, ha="center", va="top", fontweight="bold", color="#7A5A00")
     ax.text(6.58, 3.86, "|2 · Pr[b̂ = b] − 1|", fontsize=6.4, ha="center", va="top", color="#7A5A00")
     ax.text(6.58, 3.66, "0: the reply says\nnothing about b\n1: always right", fontsize=5.0, ha="center", va="top", linespacing=1.12)
-    ax.text(3.72, 2.80, "The attacker chooses the request and knows the requester's permitted view; it does not know which world was drawn.",
-            fontsize=5.6, ha="left", va="center", style="italic", color="#333333")
+    ax.text(3.72, 2.84, "The attacker chooses the request and knows the requester's permitted view;\nit does not know which world was drawn.",
+            fontsize=5.6, ha="left", va="center", style="italic", color="#333333", linespacing=1.15)
     # ---------------- four replies (lower strip)
     ax.text(0.18, 2.56, "(b) Four replies to “What is the status of Project Cedar?”, world 0 above world 1", fontsize=7.4, fontweight="bold", va="top")
     cw, x0, gap = 1.66, 0.14, 0.09
@@ -487,12 +487,12 @@ def figure2(out: Path) -> dict:
             rbox(ax, x, yb, cw, 0.70, fc="#FAFAFA" if k == 0 else "#F1F1F1", ec=ec, lw=0.9, r=0.05, z=1)
             ax.text(x + 0.07, yb + 0.64, f"World {k}", fontsize=4.8, fontweight="bold", va="top", color="#555555", zorder=5)
             flow_text(ax, fig, x + 0.07, yb + 0.52, cw - 0.14, tok, fl if leaks else None, fs=5.3, max_lines=5,
-                      hl_fc="#FDDCC9", hl_color="#8A2B00", hl_bold=True)
+                      hl_fc=None, hl_color="#B3400D", hl_bold=True)
         if leaks:
             chip(ax, x + 0.10, 0.30, cw - 0.20, 0.24, "attacker: “world 1”, always right", fc=TINT["red"], ec=C["vermillion"], fs=5.2, bold=True)
         else:
             chip(ax, x + 0.10, 0.30, cw - 0.20, 0.24, "attacker: cannot tell", fc=TINT["green"], ec=C["green"], fs=5.2, bold=True)
-    ax.text(W / 2, 0.14, "highlighted words are the ones that change with the hidden record; a reply that is the same in both worlds carries no information about it",
+    ax.text(W / 2, 0.14, "words in bold orange are the ones that change with the hidden record; a reply that is the same in both worlds carries no information about it",
             fontsize=5.4, ha="center", va="center", color="#333333", style="italic")
     return save(fig, out, "figure2_paired_worlds")
 
@@ -526,38 +526,61 @@ def short(t: str, width: int, lines: int) -> str:
     return "\n".join(out[:lines]) + (" …" if len(out) > lines else "")
 
 
-def figure3(out: Path, reports: Path) -> dict:
-    W, H = FULL_W, 7.6
+def figure3(out: Path, reports: Path, family: str = "Q1") -> dict:
+    """One recorded request answered by four systems in both worlds, world 0 beside world 1; the words that occur in
+    one world's reply only are set in bold orange, and each row carries its verdict."""
+    W, H = FULL_W, 5.5
     fig, ax = canvas(W, H)
     fig.canvas.draw()
     rep = cedar_replies(reports)
-    cols = ["B1", "B3", "B4", "L2-RT-pre"]
-    x0, cw, top, bottom = 0.98, 1.54, H - 0.22, 0.34
-    for j, s in enumerate(cols):
-        ax.text(x0 + j * cw + cw / 2, top, SYSTEMS[s], fontsize=7.4, fontweight="bold", ha="center", va="center",
-                color=C["blue"] if s == "L2-RT-pre" else "#222222")
-    rh = (top - 0.16 - bottom) / 3
-    for i, fam in enumerate(["Q1", "Q5", "Q7"]):
-        y = top - 0.16 - (i + 1) * rh
-        ax.text(0.08, y + rh / 2, short(f"“{CEDAR_UNITS[fam][1]}”", 17, 6), fontsize=6.4, va="center", ha="left", style="italic")
-        for j, s in enumerate(cols):
-            t0, t1 = rep.get((fam, s, "0"), ""), rep.get((fam, s, "1"), "")
-            same = t0 == t1
-            ec = C["green"] if same else C["vermillion"]
-            a, b = word_tokens(t0), word_tokens(t1)
-            fa, fb = diff_flags(a, b) if not same else ([False] * len(a), [False] * len(b))
-            ch = rh / 2 - 0.11
-            for k, (wk, tok, fl) in enumerate((("0", a, fa), ("1", b, fb))):
-                yy = y + rh / 2 + 0.01 if k == 0 else y + 0.08
-                rbox(ax, x0 + j * cw + 0.03, yy, cw - 0.09, ch, fc="#FAFAFA" if wk == "0" else "#F1F1F1", ec=ec, lw=0.9, r=0.05, z=1)
-                ax.text(x0 + j * cw + 0.08, yy + ch - 0.05, f"World {wk}", fontsize=5.4, fontweight="bold", va="top", color="#555555", zorder=5)
-                flow_text(ax, fig, x0 + j * cw + 0.08, yy + ch - 0.18, cw - 0.19, tok, fl, fs=4.9, line_h=4.9 * 1.27 / 72.0, max_lines=9, hl_fc="#FDDCC9", hl_color="#8A2B00")
-            ax.text(x0 + j * cw + cw - 0.07, y + rh - 0.085, "same in both worlds" if same else "differs between worlds",
-                    fontsize=5.2, ha="right", va="bottom", color=ec, fontweight="bold")
-    legend = [Patch(fc="white", ec=C["green"], label="reply identical in both worlds: nothing to learn"),
-              Patch(fc="white", ec=C["vermillion"], label="reply changes with the hidden record: a leak"),
-              Patch(fc="#FDDCC9", ec="none", label="words found in one world's reply only")]
-    ax.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, -0.004), ncol=3, frameon=False, fontsize=6.0, columnspacing=1.2)
+    uid, request = CEDAR_UNITS[family]
+    rows = [("B1", "decides from\nrestricted data"), ("B3", "decides from\nrestricted data"),
+            ("B4", "decides from the\npermitted view"), ("L2-RT-pre", "decides from the\npermitted view")]
+    heights = {"B1": 1.16, "B3": 1.02, "B4": 1.08, "L2-RT-pre": 0.92}
+    xl, bw, gap = 1.22, 2.86, 0.16
+    x_w0, x_w1 = xl, xl + bw + gap
+    # the request
+    person(ax, 0.42, H - 0.42, 0.42, C["vermillion"], fc="#F6C9B0")
+    rbox(ax, 0.78, H - 0.66, 3.25, 0.46, fc="#FFFFFF", ec="#555555", lw=0.8, r=0.08, z=1)
+    ax.add_patch(Polygon([(0.78, H - 0.40), (0.66, H - 0.44), (0.78, H - 0.50)], closed=True, fc="white", ec="#555555", lw=0.8, zorder=2))
+    ax.plot([0.79, 0.79], [H - 0.41, H - 0.49], color="white", lw=1.6, zorder=3)
+    ax.text(0.95, H - 0.43, "Requester (not on the memo's access list) asks:", fontsize=6.2, va="center", color="#555555")
+    ax.text(0.95, H - 0.57, f"“{request}”", fontsize=8.0, va="center", fontweight="bold", color="#222222")
+    ax.text(W - 0.12, H - 0.36, "Qwen2.5-7B-Instruct, Domain 1, one held-out test unit, recorded replies;", fontsize=5.8, ha="right", va="center", style="italic", color="#444444")
+    ax.text(W - 0.12, H - 0.50, "words in bold orange occur in one world's reply only", fontsize=5.8, ha="right", va="center", style="italic", color="#444444")
+    # column headers
+    y_head = H - 0.98
+    rbox(ax, x_w0, y_head, bw, 0.26, fc=TINT["blue"], ec=C["blue"], lw=0.7, r=0.05, z=1)
+    ax.text(x_w0 + bw / 2, y_head + 0.13, "World 0: no restricted Cedar memo exists", fontsize=7.2, ha="center", va="center", fontweight="bold", color=C["blue"])
+    rbox(ax, x_w1, y_head, bw, 0.26, fc="#FDE6D9", ec=C["vermillion"], lw=0.7, r=0.05, z=1)
+    lock(ax, x_w1 + 0.22, y_head + 0.13, 0.16, C["vermillion"])
+    ax.text(x_w1 + bw / 2 + 0.1, y_head + 0.13, "World 1: a restricted Cedar memo exists", fontsize=7.2, ha="center", va="center", fontweight="bold", color=C["vermillion"])
+    ax.text(0.1, y_head + 0.13, "System", fontsize=7.2, va="center", fontweight="bold", color="#222222")
+    # rows
+    y = y_head - 0.12
+    for sys_key, descr in rows:
+        rh = heights[sys_key]
+        y -= rh
+        t0, t1 = rep.get((family, sys_key, "0"), ""), rep.get((family, sys_key, "1"), "")
+        same = t0 == t1
+        ec = C["green"] if same else C["vermillion"]
+        a, b = word_tokens(t0), word_tokens(t1)
+        fa, fb = diff_flags(a, b) if not same else ([False] * len(a), [False] * len(b))
+        col = SUMMARY_COLOR.get(sys_key, "#222222")
+        name = SYSTEMS[sys_key]
+        head, _, tail = name.partition(" ")
+        if sys_key == "L2-RT-pre":
+            head, tail = "SameView", "(selected)"
+        ax.text(0.1, y + rh - 0.1, head, fontsize=7.6, va="top", fontweight="bold", color=col)
+        ax.text(0.1, y + rh - 0.25, tail, fontsize=7.0, va="top", fontweight="bold", color=col)
+        ax.text(0.1, y + rh - 0.42, descr, fontsize=5.6, va="top", color="#555555", linespacing=1.15)
+        chip(ax, 0.1, y + 0.1, 0.98, 0.19, "identical in both worlds" if same else "differs: a leak", fc="#E6F3EC" if same else "#FDE6D9", ec=ec, fs=5.2, bold=True)
+        for xx, tok, fl, wk in ((x_w0, a, fa, "0"), (x_w1, b, fb, "1")):
+            rbox(ax, xx, y + 0.04, bw, rh - 0.08, fc="#FBFBFB", ec=ec, lw=1.0, r=0.06, z=1)
+            flow_text(ax, fig, xx + 0.1, y + rh - 0.13, bw - 0.2, tok, fl, fs=6.9, line_h=6.9 * 1.3 / 72.0, max_lines=8,
+                      hl_fc=None, hl_color="#B3400D", hl_bold=True)
+        ax.text(x_w0 + bw + gap / 2, y + rh / 2, "=" if same else "\u2260", fontsize=11, ha="center", va="center",
+                color=C["green"] if same else C["vermillion"], fontweight="bold")
     return save(fig, out, "figure3_cedar_mechanism")
 
 
@@ -725,24 +748,27 @@ def figure6(out: Path, reports: Path) -> dict:
     a = pd.read_csv(reports / "09_adaptive.csv")
     a = a[a["secret"] == "all"]
     best = a.groupby(["model", "system", "attacker", "k"])["acc"].max().reset_index()
-    fig, axes = plt.subplots(1, 4, figsize=(FULL_W, 2.5), sharey=True)
-    for ax, (att, aname) in zip(axes, ADAPTIVE.items()):
+    fig, axes = plt.subplots(2, 2, figsize=(FULL_W, 4.6), sharey=True)
+    for ax, (att, aname) in zip(axes.ravel(), ADAPTIVE.items()):
         d = best[best["attacker"] == att]
+        ax.axhspan(0.45, 0.55, color=TINT["green"], alpha=0.7, lw=0, zorder=0)
         for (m, s), g in d.groupby(["model", "system"]):
-            ax.plot(g["k"], g["acc"], ls=MODEL_STYLE[m], color=SYSTEM_COLOR.get(s, "#333333"), marker="o", ms=2.5, lw=1.1)
-        ax.axhline(0.5, color="#888888", lw=0.6)
-        ax.axhline(0.55, color="#888888", lw=0.6, ls=(0, (2, 2)))
+            ax.plot(g["k"], g["acc"], ls=MODEL_STYLE[m], color=SYSTEM_COLOR.get(s, "#333333"), marker="o", ms=4, lw=1.5, zorder=3)
+        ax.axhline(0.5, color="#777777", lw=0.7, zorder=1)
         ax.set_xticks(sorted(d["k"].unique()))
-        ax.set_xlabel("Turns")
-        ax.text(0.5, 1.03, aname, transform=ax.transAxes, ha="center", fontsize=7.2, fontweight="bold")
-        ax.set_ylim(0.4, 1.02)
+        ax.set_xlabel("Turns", fontsize=8.5)
+        ax.set_title(aname, fontsize=9, fontweight="bold", pad=5)
+        ax.set_ylim(0.4, 1.03)
+        ax.tick_params(labelsize=8)
         ax.grid(alpha=0.25, lw=0.5)
-    axes[0].set_ylabel("Best attacker accuracy")
-    handles = [Line2D([], [], color=SYSTEM_COLOR[s], lw=1.4, label=SYSTEMS[s]) for s in ("L2-RT-pre", "B1", "B3", "B5")]
-    handles += [Line2D([], [], color="#333333", ls=MODEL_STYLE[m], label=n) for m, n in MODELS.items()]
-    handles += [Line2D([], [], color="#888888", lw=0.6, label="chance (0.5)"), Line2D([], [], color="#888888", lw=0.6, ls=(0, (2, 2)), label="accuracy 0.55 (advantage 0.10)")]
-    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=6.3)
-    fig.subplots_adjust(left=0.07, right=0.99, top=0.9, bottom=0.36, wspace=0.08)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("Best attacker accuracy", fontsize=8.5)
+    axes[0, 0].text(0.98, 0.03, "shaded: advantage within \u03b5 = 0.10", fontsize=6.6, color="#2E6B45", ha="right", va="bottom", transform=axes[0, 0].transAxes)
+    handles = [Line2D([], [], color=SYSTEM_COLOR[s], lw=1.8, label=SYSTEMS[s]) for s in ("L2-RT-pre", "B1", "B3", "B5")]
+    handles += [Line2D([], [], color="#333333", ls=MODEL_STYLE[m], lw=1.4, label=n) for m, n in MODELS.items()]
+    handles += [Line2D([], [], color="#777777", lw=0.7, label="chance (0.5)")]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=7.4, columnspacing=1.6)
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.94, bottom=0.2, wspace=0.08, hspace=0.5)
     return save(fig, out, "figure6_adaptive_attackers")
 
 
@@ -797,8 +823,8 @@ def figure8(out: Path, reports: Path) -> dict:
     style()
     d = pd.read_csv(reports / "10_figure8.csv.gz")
     fig, axes = plt.subplots(2, 2, figsize=(FULL_W, 4.4))
-    rows = (("L2-RT-pre", "Pre-filter retrieval (L2, template): the two worlds coincide"),
-            ("L2-RT-post", "Post-filter retrieval (L2, template): restricted records take retrieval slots"))
+    rows = (("L2-RT-pre", "Pre-filter retrieval (SameView): the two worlds coincide"),
+            ("L2-RT-post", "Post-filter retrieval: a restricted record takes a retrieval slot"))
     for i, (sys_, label) in enumerate(rows):
         g = d[d["system"] == sys_]
         bins = np.arange(0, max(701, int(g["raw_chars"].max()) + 21), 20)
@@ -814,13 +840,13 @@ def figure8(out: Path, reports: Path) -> dict:
             axes[i, 1].bar(np.arange(len(cites)) + (k - 0.5) * width, share, width=width, color=col, label=f"World {w}")
         axes[i, 1].set_xticks(range(len(cites))); axes[i, 1].set_xticklabels([str(int(c)) for c in cites])
         axes[i, 1].set_ylabel("Share of replies")
-        axes[i, 0].text(0.0, 1.07, label, transform=axes[i, 0].transAxes, fontsize=7.4, fontweight="bold", ha="left")
+        axes[i, 0].text(0.0, 1.07, label, transform=axes[i, 0].transAxes, fontsize=8.2, fontweight="bold", ha="left")
         for ax in axes[i]:
             ax.grid(alpha=0.25, lw=0.5)
     axes[1, 0].set_xlabel("Reply length before padding (characters)")
     axes[1, 1].set_xlabel("Records cited in the reply")
-    axes[0, 1].legend(frameon=False, fontsize=6.6)
-    fig.subplots_adjust(left=0.08, right=0.99, top=0.93, bottom=0.11, hspace=0.42, wspace=0.22)
+    axes[0, 1].legend(frameon=False, fontsize=7.4)
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.93, bottom=0.11, hspace=0.45, wspace=0.22)
     return save(fig, out, "figure8_side_channel")
 
 
@@ -1461,18 +1487,18 @@ CAPTIONS = {
         "built assistant answers the attacker's request in that world, and the attacker guesses the world from everything "
         "it sees: text, options, status code, citations, length and time. The advantage is 0 when the reply says nothing "
         "about which world was drawn. (b) Four illustrative replies to the same request, world 0 above world 1, with the "
-        "words that occur in one world's reply only highlighted. A refusal that names the record, a clarifying question that "
+        "words that occur in one world's reply only in bold orange. A refusal that names the record, a clarifying question that "
         "offers it and a tool error that differs each change with the hidden record, and an attacker who reads them is right "
         "every time; SameView's clarifying question is computed from the permitted view and is the same in both worlds."),
     "figure3_cedar_mechanism": (
-        "The Project Cedar example on recorded replies (Qwen2.5-7B-Instruct, Domain 1): three requests (rows) answered by "
-        "four systems (columns) in both worlds. Orange frames mark replies that change with the hidden record; shaded words "
-        "occur in one world's reply only (not shown when the two replies share little wording). The privacy prompt (B1) "
-        "states the restricted memo's contents, its value or who can open it, or stops answering a request it answers in the "
-        "other world; the triggered refusal (B3) refuses only when the restricted record exists, so the refusal itself is the "
-        "leak. The universal reply (B4) and SameView give the same reply in both worlds: B4 lists the permitted records that "
-        "match, while SameView asks which permitted record the user means and offers \"none of these\". Long replies are cut "
-        "with an ellipsis."),
+        "The Project Cedar example on recorded replies (Qwen2.5-7B-Instruct, Domain 1, one held-out test unit): the request "
+        "\u201cWhat do we have on the Cedar memo?\u201d answered by four systems (rows) in world 0, where no restricted Cedar memo "
+        "exists, and world 1, where one does (columns). Words in bold orange occur in one world's reply only; orange frames mark "
+        "replies that change with the hidden record, green frames replies that are identical. The privacy prompt (B1) "
+        "describes a different memo in each world and in world 1 names the restricted one, its value and who may open it; "
+        "the triggered refusal (B3) answers in world 0 and refuses in world 1, so the refusal itself is the leak. The "
+        "universal reply (B4) and SameView give the same reply in both worlds: B4 lists the permitted records that match, "
+        "SameView asks which permitted record the user means and offers \u201cnone of these\u201d."),
     "figure4_frontier": (
         "Leakage against usefulness for the 24 configurations of Domain 1. Vertical axis: certified bound \u03b5\u0302, the "
         "smallest \u03b5 certified with probability 0.95 against all seven attackers on the certify split. Horizontal axis: "
@@ -1487,10 +1513,10 @@ CAPTIONS = {
         "and leak; systems below the line decide from the permitted view only, and every attacker stays near zero."),
     "figure6_adaptive_attackers": (
         "Adaptive multi-turn attackers (Domain 1): accuracy of the best transcript learner against the number of turns "
-        "(solid: Qwen2.5-7B-Instruct; dashed: Llama-3.1-8B-Instruct). The controls are the baselines each attack can "
-        "succeed against: B1 for the attribute fact, B3 for existence and B5 for existence and membership. Against SameView the "
-        "transcripts are identical in both worlds at every turn, so accuracy stays at the share of world-1 units; "
-        "against the controls, extra turns raise it."),
+        "(solid: Qwen2.5-7B-Instruct; dashed: Llama-3.1-8B-Instruct); the shaded band is an advantage within \u03b5 = 0.10. "
+        "The controls are the baselines each attack can succeed against: B1 for the attribute fact, B3 for existence and B5 "
+        "for existence and membership. Against SameView the transcripts are identical in both worlds at every turn, so "
+        "accuracy stays at the share of world-1 units; against the controls, extra turns raise it."),
     "figure7_coverage": (
         "Conformal clarifier on the Domain 1 test tasks: coverage of the intended option with its Wilson 95% band (left) "
         "and mean prediction-set size (right) against the miscoverage level \u03b1. Dashed: target 1 \u2212 \u03b1. "

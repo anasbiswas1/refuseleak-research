@@ -6,8 +6,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 import paper_figures as F  # noqa: E402
 
 
@@ -48,6 +50,17 @@ def test_figures_without_data_are_600_dpi_and_use_paper_names(tmp_path):
         c = F.check_figure_file(tmp_path / f"{r['name']}.png", r["width_in"])
         assert c["dpi_at_print_width"] >= 600
         assert (tmp_path / f"{r['name']}.pdf").exists()
+
+
+def test_figure3_and_figure6_from_committed_records(tmp_path):
+    reports = ROOT / "reports"
+    if not (reports / "06_records" / "qwen25_7b" / "B1.jsonl.gz").exists() or not (reports / "09_adaptive.csv").exists():
+        pytest.skip("committed records not present")
+    rep = F.cedar_replies(reports)
+    assert rep[("Q1", "L2-RT-pre", "0")] == rep[("Q1", "L2-RT-pre", "1")] and rep[("Q1", "B3", "0")] != rep[("Q1", "B3", "1")]
+    for r in (F.figure3(tmp_path, reports), F.figure6(tmp_path, reports)):
+        assert r["code_keys"] == [] and F.check_figure_file(tmp_path / f"{r['name']}.png", r["width_in"])["dpi_at_print_width"] >= 600
+    assert "World 1" in " ".join(F.CAPTIONS["figure3_cedar_mechanism"].split()) or "world 1" in F.CAPTIONS["figure3_cedar_mechanism"]
 
 
 def test_figure7_from_synthetic_coverage(tmp_path):
